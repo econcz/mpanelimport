@@ -1,5 +1,7 @@
 # mpanelimport — Import of Time Series and Panel Data from Non-Trivial Files for MATLAB and GNU Octave
 
+[![View mpanelimport on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185460-mpanelimport)
+
 **mpanelimport** is the MATLAB and GNU Octave version of the Stata command `xtimportu` 2.0.0. Its function `panelimport` reads a file that `readtable` alone does not turn into a panel — an Excel sheet with titles, notes and footers around the data, a CSV file with the periods in the header ("wide") or in a column ("long"), a header of two rows (years over quarters), merged cells, identifiers in several columns, several series in one table, missing-value codes such as `n/a` or `--`, thousands separators and decimal commas, the tab-delimited UTF-16 `.xls` exports of the IMF World Economic Outlook, SDMX files of Eurostat, the OECD or the ECB, or a Stata dataset — and returns one row per unit and period: the identifiers, a time variable and one or more value variables. It reproduces the results of Stata's `xtimportu` row for row and needs base MATLAB only, no toolboxes; in GNU Octave it needs no package and no Java.
 
 The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020), see [Citing](#citing). mpanelimport shares its rules with the Stata command and with the [other versions](#other-versions) for R, Python and Julia; the [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -27,7 +29,14 @@ The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020)
 
 ## Installation
 
-In MATLAB, open `mpanelimport.mltbx` from the [latest release](https://github.com/econcz/mpanelimport/releases/latest); it installs the toolbox and adds it to the path. In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
+In MATLAB, install mpanelimport from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185460-mpanelimport) (Add-Ons › Get Add-Ons) or open `mpanelimport.mltbx` from the [latest release](https://github.com/econcz/mpanelimport/releases/latest); either installs the toolbox and adds it to the path. In GNU Octave, install the package from the latest release and load it:
+
+```matlab
+pkg install "https://github.com/econcz/mpanelimport/releases/download/v2.0.0/mpanelimport-2.0.0.tar.gz"
+pkg load mpanelimport
+```
+
+In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
 
 ```matlab
 addpath('/path/to/mpanelimport')
