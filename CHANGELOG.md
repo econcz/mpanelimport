@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+
+## [2.0.0] – 2026-12-12
+
+The first release: the MATLAB and GNU Octave version of the Stata command `xtimportu` 2.0.0, ported function by function from its Mata code, shared with rpanelimport (R), pypanelimport (Python) and PanelImport.jl (Julia). The preparation of version 2.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
+
+### Added
+
+- `panelimport(file, Name, Value, ...)`: the file as a grid of strings; the header with the periods (wide tables, also two-row headers of years over sub-periods and merged years) or the time column (long tables); the identifiers, the data rows and the values; the panel of units, a time variable (`year`, `halfyear`, `quarter`, `month`, `week` or `date`) and one or more value variables, sorted by the units and the time variable.
+- The period parser of `xtimportu`: years (also estimates and fiscal years), half years, quarters (also Roman numerals), months (numbers and names), weeks and days in many forms; the day-month order; days that are first or last days of months as months, quarters, half years or years; `tformat` masks and `tfrequency`.
+- Wide tables: periods of other frequencies (totals) and repeated periods left out, positional periods with `tfrequency`, titles, notes, footers and repeated headers left out, the identifiers joined in the first column of Eurostat TSV files split at the commas.
+- Long tables: value and identifier columns, conversion of higher frequencies with `tfrequency` and `aggregate` (`mean`, `sum`, `first`, `last`, `min`, `max`), the attributes of SDMX files (whole numbers constant within units) kept as identifiers.
+- Units, `panel`, `keep`, `series`, `labels`, `regex`, `encode`, `timevar`, `generate`, `float`, `ignore`, `percent`, `dpcomma` (also detected), `missing`, `noempty`, `tostring`, `tstring`, `sheet`, `cellrange`, `encoding`, `delimiter`, `preformat` and `postformat` (functions), `quiet` and `output`.
+- Readers: delimited text in base MATLAB/Octave (encoding and delimiter detection as in `xtimportu`, quoting as Stata's `bindquote(strict)` with a loose fallback, empty lines left out); Excel with `readcell` in MATLAB and with readers of the package for `.xlsx`/`.xlsm` and binary `.xls` (BIFF8) in GNU Octave; Stata datasets of formats 113–115 and 117–119; HTML and XML files rejected.
+- The stored results of `xtimportu` (`N`, `N_g`, `T`, `header`, `nonnumeric`, `duplicates`, `first`, `last`, `freq`, `layout`, `varlist`, `timevar`, `panelvar`, `keep`, `encoding`, `delimiter`) and the names, labels and notes in the second output; Stata's errors with the identifiers `panelimport:r<rc>`.
+- `tests/test_mpanelimport.m` (63 checks in MATLAB, 62 in GNU Octave) and `tests/test_cases.m` with 75 reference cases of Stata (inputs and results in `tests/data`). On all 97 reference cases, MATLAB R2026b, R2025b and GNU Octave 11.3 agree with Stata.
+- Help text and README with the examples of the Stata help and their output.
+- The MATLAB package definition `resources/mpackage.json` (name, version, identifier, release compatibility: R2019b or later) and a cover image `resources/screenshot.png`. The GitHub release carries `mpanelimport.mltbx` with the File Exchange metadata: tags, the cover image and the supported releases.
