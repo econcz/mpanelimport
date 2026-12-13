@@ -1,0 +1,20 @@
+rc	0
+N	2
+N_g	1
+T	2
+header	1
+nonnumeric	0
+duplicates	0
+first	28feb2023
+last	29feb2024
+freq	daily
+layout	long
+varlist	flow
+timevar	date
+panelvar	unit
+keep	
+encoding	utf-8
+delimiter	,
+var	unit	str1	where
+var	date	long	
+var	flow	double	flow

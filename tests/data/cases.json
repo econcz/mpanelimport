@@ -583,5 +583,161 @@
   "file": "syn2/yeardec.csv",
   "stata": "",
   "options": {}
+ },
+ {
+  "id": "B_mixed_mean",
+  "type": "delimited",
+  "file": "new/mixed_long.csv",
+  "stata": "panel(iso) timevar(when) tfrequency(Y) aggregate(mean)",
+  "options": {
+   "panel": "iso",
+   "timevar": "when",
+   "tfrequency": "Y",
+   "aggregate": "mean"
+  }
+ },
+ {
+  "id": "B_mixed_default",
+  "type": "delimited",
+  "file": "new/mixed_long.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "B_bad_date0",
+  "type": "delimited",
+  "file": "new/bad_date.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "B_bad_date1",
+  "type": "delimited",
+  "file": "new/bad_date.csv",
+  "stata": "timevar(d) tformat(YMD)",
+  "options": {
+   "timevar": "d",
+   "tformat": "YMD"
+  }
+ },
+ {
+  "id": "B_bad_date2",
+  "type": "delimited",
+  "file": "new/bad_date.csv",
+  "stata": "timevar(d) tstring",
+  "options": {
+   "timevar": "d",
+   "tstring": true
+  }
+ },
+ {
+  "id": "C_header_csv",
+  "type": "delimited",
+  "file": "new/header.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "C_corrupt_xlsx",
+  "type": "excel",
+  "file": "new/corrupt.xlsx",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "C_broken_xls",
+  "type": "excel",
+  "file": "new/broken.xls",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "C_nosheet",
+  "type": "excel",
+  "file": "new/months.xlsx",
+  "stata": "sheet(\"Not present\")",
+  "options": {
+   "sheet": "Not present"
+  }
+ },
+ {
+  "id": "X_year1",
+  "type": "delimited",
+  "file": "new/repro_year1.csv",
+  "stata": "tfrequency(Y)",
+  "options": {
+   "tfrequency": "Y"
+  }
+ },
+ {
+  "id": "X_year2",
+  "type": "delimited",
+  "file": "new/repro_year2.csv",
+  "stata": "tfrequency(Y)",
+  "options": {
+   "tfrequency": "Y"
+  }
+ },
+ {
+  "id": "X_no_dates",
+  "type": "delimited",
+  "file": "new/repro_no_dates.csv",
+  "stata": "timevar(obs)",
+  "options": {
+   "timevar": "obs"
+  }
+ },
+ {
+  "id": "X_mid",
+  "type": "delimited",
+  "file": "new/repro_mid.csv",
+  "stata": "timevar(obs) panel(id) tfrequency(M)",
+  "options": {
+   "timevar": "obs",
+   "panel": "id",
+   "tfrequency": "M"
+  }
+ },
+ {
+  "id": "X_reverse",
+  "type": "delimited",
+  "file": "new/repro_reverse.csv",
+  "stata": "timevar(obs) panel(id) tfrequency(M)",
+  "options": {
+   "timevar": "obs",
+   "panel": "id",
+   "tfrequency": "M"
+  }
+ },
+ {
+  "id": "X_week2y",
+  "type": "delimited",
+  "file": "new/repro_week2y.csv",
+  "stata": "timevar(obs) tfrequency(Y) aggregate(sum)",
+  "options": {
+   "timevar": "obs",
+   "tfrequency": "Y",
+   "aggregate": "sum"
+  }
+ },
+ {
+  "id": "X_lfonly",
+  "type": "delimited",
+  "file": "new/repro_lfonly.csv",
+  "stata": "panel(id) keep(nm)",
+  "options": {
+   "panel": "id",
+   "keep": "nm"
+  }
+ },
+ {
+  "id": "X_crlfonly",
+  "type": "delimited",
+  "file": "new/repro_crlfonly.csv",
+  "stata": "panel(id) keep(nm)",
+  "options": {
+   "panel": "id",
+   "keep": "nm"
+  }
  }
 ]

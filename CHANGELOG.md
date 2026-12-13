@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [2.0.2] – 2026-12-13
+
+The port of `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions. The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
+
+### Fixed
+
+- A time column without any period (e.g. text, or compact dates such as `20240229` or `1963/07/23` without `'tformat'`) stops with `no time periods found in the time column` (`panelimport:r459`) before the frequency is selected.
+- In a long table, the header is found before the rows are selected by frequency: it is the row above the first period of any frequency, or the row above it that holds the name given in `'timevar'`. A first row of another frequency (e.g. a year above months with `'tfrequency', 'M'`) no longer takes the place of the header; the ONS file of the tests now has its header in row 8.
+- Weeks and days cannot be converted to half years, quarters, months or years: with no period of `'tfrequency'` in the time column, the error is `weekly periods cannot be converted to yearly periods` (or similar, `r459`) instead of `no yearly periods in the time column`.
+- Line breaks within quoted cells of delimited text are kept as in the file: CR LF stays CR LF and a lone LF stays LF, whatever the line ends of the records (before, CR LF became LF).
+- Every error carries Stata's return code: the identifier `panelimport:r<rc>` and a message that ends with ` (r(<rc>))`. A corrupt `.xlsx` or `.xls` file is `r(603)` (`... could not be read as an Excel workbook`) instead of an error of `readcell` (MATLAB) or an index error (GNU Octave); a worksheet that does not exist is `r(601)` (`worksheet ... not found`); an error of a `'preformat'` or `'postformat'` function is `r(198)`.
+
+### Changed
+
+- Variable labels are kept whole, as before; Stata cuts them at 80 characters (a documented difference).
+- `tests/test_mpanelimport.m` has 75 checks in MATLAB (74 in GNU Octave), with regression tests for the fixes above, a wide table with a single period of `'tfrequency'` and a file with a header but no data rows (`r(2000)`); `tests/test_cases.m` has 92 reference cases of Stata (17 new ones from the independent test) and checks the end of the error messages.
+
 ## [2.0.0] – 2026-12-12
 
 The first release: the MATLAB and GNU Octave version of the Stata command `xtimportu` 2.0.0, ported function by function from its Mata code, shared with rpanelimport (R), pypanelimport (Python) and PanelImport.jl (Julia). The preparation of version 2.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.

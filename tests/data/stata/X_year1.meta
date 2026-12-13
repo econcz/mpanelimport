@@ -1,0 +1,20 @@
+rc	0
+N	1
+N_g	1
+T	1
+header	1
+nonnumeric	0
+duplicates	0
+first	2021
+last	2021
+freq	yearly
+layout	wide
+varlist	value
+timevar	year
+panelvar	unit
+keep	
+encoding	utf-8
+delimiter	,
+var	unit	str1	id
+var	year	int	
+var	value	double	

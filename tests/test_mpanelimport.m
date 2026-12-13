@@ -248,6 +248,53 @@ function test_mpanelimport()
     n = n + ok_(throws_(@() panelimport(g, 'tfrequency', 'Q', 'quiet', ...
         true), 198));
     n = n + ok_(throws_(@() panelimport(fullfile(tmp, 'nosuch.csv')), 601));
+
+    % version 2.0.2
+    % a time column without periods: r(459), before any grouping
+    g = put_(tmp, 'nodates.csv', sprintf('id,obs,price\nX,alpha,1\nX,omega,2\n'));
+    n = n + ok_(throws_(@() panelimport(g, 'timevar', 'obs', 'quiet', true), ...
+        459, 'no time periods found in the time column (r(459))'));
+    g = put_(tmp, 'compact.csv', sprintf('id,d,v\nX,20240228,1\nX,20240229,2\n'));
+    n = n + ok_(throws_(@() panelimport(g, 'timevar', 'd', 'quiet', true), 459));
+    [~, info] = panelimport(g, 'timevar', 'd', 'tformat', 'YMD', q{:});
+    n = n + ok_(strcmp(info.freq, 'daily') && strcmp(info.last, '29feb2024'));
+    % the header of a long table is found before the frequency is selected
+    g = put_(tmp, 'mid.csv', sprintf(['id,obs,price\r\nX,2019,1\r\n', ...
+        'X,2020M1,2\r\nX,2020M2,3\r\n']));
+    [T, info] = panelimport(g, 'panel', 'id', 'timevar', 'obs', ...
+        'tfrequency', 'M', q{:});
+    n = n + ok_(info.header == 1 && info.N == 2 && isequal(T.price, [2; 3]) ...
+        && strcmp(info.first, '2020m1') && strcmp(info.varlist, 'price'));
+    [~, info] = panelimport(fullfile(D, 'ons', 'd7g7.csv'), 'tfrequency', ...
+        'M', q{:});
+    n = n + ok_(info.header == 8 && strcmp(info.freq, 'monthly'));
+    % weeks and days are not converted to months, quarters or years
+    g = put_(tmp, 'w2y.csv', sprintf('id,obs,price\nX,2022W1,2\nX,2022W3,3\n'));
+    n = n + ok_(throws_(@() panelimport(g, 'timevar', 'obs', 'tfrequency', ...
+        'Y', 'quiet', true), 459, ...
+        'weekly periods cannot be converted to yearly periods (r(459))'));
+    % a wide table with a single period of tfrequency()
+    g = put_(tmp, 'y1.csv', sprintf('id,2021Q1,2021Q2,2021\nE,1,2,3\nW,4,5,9\n'));
+    T = panelimport(g, 'tfrequency', 'Y', q{:});
+    n = n + ok_(isequal(T.unit, {'E'; 'W'}) && isequal(T.year, [2021; 2021]) ...
+        && isequal(T.value, [3; 9]));
+    % line breaks within quoted cells are kept as in the file
+    g = put_(tmp, 'eol.csv', sprintf(['id,nm,2020,2021\r\nA,"a\r\nb",1,2\r\n', ...
+        'B,"c\nd",3,4\r\n']));
+    T = panelimport(g, 'panel', 'id', 'keep', 'nm', q{:});
+    n = n + ok_(isequal(T.nm, {sprintf('a\r\nb'); sprintf('a\r\nb'); ...
+        sprintf('c\nd'); sprintf('c\nd')}) && isequal(T.value, (1:4)'));
+    % a header without data rows
+    g = put_(tmp, 'hdr.csv', sprintf('Area,2023,2024\n'));
+    n = n + ok_(throws_(@() panelimport(g, 'quiet', true), 2000, ...
+        'no data rows below the header (r(2000))'));
+    % corrupt workbooks (r(603)) and a sheet that does not exist (r(601))
+    n = n + ok_(throws_(@() panelimport(fullfile(D, 'new', 'corrupt.xlsx')), ...
+        603));
+    n = n + ok_(throws_(@() panelimport(fullfile(D, 'new', 'broken.xls')), ...
+        603));
+    n = n + ok_(throws_(@() panelimport(fullfile(D, 'new', 'months.xlsx'), ...
+        'sheet', 'Not present'), 601, 'worksheet Not present not found (r(601))'));
     fprintf('mpanelimport: %d tests passed\n', n);
 end
 
@@ -282,12 +329,20 @@ function r = ok_(c)
     r = 1;
 end
 
-function r = throws_(f, rc)
+% an error with the identifier panelimport:r<rc>, a message that ends
+% with " (r(<rc>))" and, if given, this message
+function r = throws_(f, rc, msg)
     r = false;
     try
         evalc('f();');
     catch err
-        r = strcmp(err.identifier, sprintf('panelimport:r%d', rc));
+        sfx = sprintf(' (r(%d))', rc);
+        m = err.message;
+        r = strcmp(err.identifier, sprintf('panelimport:r%d', rc)) && ...
+            numel(m) >= numel(sfx) && strcmp(m(end - numel(sfx) + 1:end), sfx);
+        if nargin > 2
+            r = r && strcmp(m, msg);
+        end
         if ~r
             fprintf('unexpected error %s: %s\n', err.identifier, err.message);
         end

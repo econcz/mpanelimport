@@ -221,9 +221,8 @@ s = decode_(a, enc);
 if isempty(dlm), dlm = delim_(f, enc); end
 if strcmpi(dlm, 'tab'), dlm = char(9); end
 dlm = strrep(dlm, '\t', char(9));
-% line ends: CR LF, LF or CR
-s = strrep(s, [char(13), char(10)], char(10));
-s(s == char(13)) = char(10);
+% line ends: CR LF, LF or CR; line breaks within quoted cells are kept as
+% in the file (CR LF or LF)
 [G, ok] = parse_(s, dlm, true);
 if ~ok
     G = parse_(s, dlm, false);
@@ -238,7 +237,7 @@ if n == 0
     G = cell(0, 0);
     return
 end
-if s(end) ~= char(10)
+if s(end) ~= char(10) && s(end) ~= char(13)
     s = [s, char(10)];
     n = n + 1;
 end
@@ -246,7 +245,10 @@ isd = false(1, n);
 for k = 1:numel(dlm)
     isd = isd | s == dlm(k);
 end
-nl = s == char(10);
+% a line ends at LF or at a CR that is not followed by LF; the CR of a
+% CR LF is left out of the line ends below
+iscr = s == char(13);
+nl = s == char(10) | (iscr & [s(2:end) ~= char(10), true]);
 q = find(s == '"');
 reg = zeros(1, n + 1);                % +1 at a start, -1 after an end
 i = 1;
@@ -287,9 +289,13 @@ while i <= numel(q)
 end
 inr = cumsum(reg(1:n)) > 0;
 sep = (isd | nl) & ~inr;
+% the CR of a CR LF that ends a line (outside quotes)
+crl = iscr & [s(2:end) == char(10) & sep(2:end), false];
 e = find(sep);
 b = [1, e(1:end - 1) + 1];
-F = mat2cell(s(~sep), 1, e - b);   % the fields without the separators
+cnt = cumsum(double(crl));
+len = e - b - (cnt(e) - [0, cnt(e(1:end - 1))]);
+F = mat2cell(s(~sep & ~crl), 1, len);   % the fields without separators
 isnl = nl(e);
 row = cumsum([1, isnl(1:end - 1)]);
 col = ones(size(row));
@@ -336,14 +342,30 @@ end
 % Excel
 % ------------------------------------------------------------------------
 function s = sheets_(f)
+f0 = f;
 [f, cln] = excelfile_(f); %#ok<ASGLU>
-if own_()
-    rd = own_reader_(f);
-    s = rd('sheets', f);
-else
-    s = cellstr(sheetnames(f));
+try
+    if own_()
+        rd = own_reader_(f);
+        s = rd('sheets', f);
+    else
+        s = cellstr(sheetnames(f));
+    end
+catch e
+    corrupt_(e, f0);
+end
+if isempty(s)
+    error('panelimport:r601', 'no worksheets found');
 end
 s = s(:)';
+end
+
+% a workbook that cannot be read (a zip, index or reader error) is r(603)
+function corrupt_(e, f)
+if strncmp(e.identifier, 'panelimport:r', 13)
+    rethrow(e);
+end
+error('panelimport:r603', '%s could not be read as an Excel workbook', f);
 end
 
 function t = own_()
@@ -382,21 +404,44 @@ end
 end
 
 function [G, vn] = excel_(f, sheet, rng)
+f0 = f;
 [f, cln] = excelfile_(f); %#ok<ASGLU>
 if own_()
-    rd = own_reader_(f);
-    [G, c0] = rd('read', f, sheet, rng);
+    try
+        rd = own_reader_(f);
+        [G, c0] = rd('read', f, sheet, rng);
+    catch e
+        corrupt_(e, f0);
+    end
     vn = arrayfun(@(j) letter_(c0 + j - 1), 1:size(G, 2), ...
         'UniformOutput', false);
     return
 end
 args = {};
-if ~isempty(sheet), args = {'Sheet', sheet}; end
+if ~isempty(sheet)
+    % a worksheet that does not exist is r(601)
+    s = sheets_(f);
+    if ischar(sheet) && ~any(strcmp(s, sheet)) || isnumeric(sheet) && ...
+            (sheet < 1 || sheet > numel(s) || sheet ~= fix(sheet))
+        if ischar(sheet)
+            error('panelimport:r601', 'worksheet %s not found', sheet);
+        end
+        error('panelimport:r601', 'worksheet %d not found', sheet);
+    end
+    args = {'Sheet', sheet};
+end
+try
+    if isempty(rng)
+        C = readcell(f, args{:}, 'Range', 'A1');
+    else
+        C = readcell(f, args{:}, 'Range', rng);
+    end
+catch e
+    corrupt_(e, f0);
+end
 if isempty(rng)
-    C = readcell(f, args{:}, 'Range', 'A1');
     r0 = 1; c0 = 1;
 else
-    C = readcell(f, args{:}, 'Range', rng);
     [r0, c0, r1, c1] = range_(rng);
     if ~isnan(r1)
         D = cell(r1 - r0 + 1, c1 - c0 + 1);

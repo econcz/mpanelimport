@@ -1,0 +1,5 @@
+unit,type,month,sales,cost
+"CZE","Goods","2020-M2","4","4.25"
+"CZE","Goods","2020-M10","6","6.5"
+"SVK","Goods","2020-M2","2","3.25"
+"SVK","Goods","2020-M10","3","5.5"

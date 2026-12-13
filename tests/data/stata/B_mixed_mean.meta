@@ -1,0 +1,22 @@
+rc	0
+N	2
+N_g	2
+T	1
+header	1
+nonnumeric	0
+duplicates	0
+first	2019
+last	2019
+freq	yearly
+layout	long
+varlist	sales cost
+timevar	year
+panelvar	unit
+keep	type
+encoding	utf-8
+delimiter	,
+var	unit	str3	ISO
+var	type	str5	Type
+var	year	int	
+var	sales	double	Sales
+var	cost	double	Cost

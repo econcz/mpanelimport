@@ -1,11 +1,13 @@
 function test_cases(ids)
-%TEST_CASES Runs the reference cases of Stata's xtimportu 2.0.0 shipped in
+%TEST_CASES Runs the reference cases of Stata's xtimportu 2.0.2 shipped in
 %   tests/data (cases.json, the input files in data/in and Stata's results
 %   in data/stata) and compares the results of panelimport with them: the
-%   stored results, the names, types and labels of the variables and every
-%   cell (numbers within a relative 1e-10). Run from the folder
-%   mpanelimport/tests in MATLAB or GNU Octave; test_cases({'id', ...})
-%   runs some of the cases.
+%   stored results, the names, types and labels of the variables (the
+%   first 80 characters of the labels, Stata's limit) and every cell
+%   (numbers within a relative 1e-10), or the error: its identifier
+%   panelimport:r<rc> and the end of its message, " (r(<rc>))". Run
+%   from the folder mpanelimport/tests in MATLAB or GNU Octave;
+%   test_cases({'id', ...}) runs some of the cases.
     here = fileparts(mfilename('fullpath'));
     addpath(fullfile(here, '..'));
     D = fullfile(here, 'data');
@@ -46,9 +48,14 @@ function msg = check_(c, D)
         [T, info] = panelimport(fullfile(D, 'in', c.file), args{:});
     catch e
         if ~strcmp(rm.rc, '0')
-            % Stata fails too; the identifier carries its return code
-            if ~strcmp(e.identifier, ['panelimport:r', rm.rc])
-                msg = sprintf('error %s, Stata r(%s)', e.identifier, rm.rc);
+            % Stata fails too; the identifier and the end of the message
+            % carry its return code
+            sfx = sprintf(' (r(%s))', rm.rc);
+            if ~strcmp(e.identifier, ['panelimport:r', rm.rc]) || ...
+                    numel(e.message) < numel(sfx) || ...
+                    ~strcmp(e.message(end - numel(sfx) + 1:end), sfx)
+                msg = sprintf('error %s (%s), Stata r(%s)', e.identifier, ...
+                    e.message, rm.rc);
             end
         else
             msg = ['the port fails: ', e.message];
@@ -141,22 +148,26 @@ function [m, v] = meta_(f)
     end
 end
 
+% the reference CSV (every cell quoted; quoted cells may hold line breaks)
 function R = csv_(f)
     txt = fileread_utf8_(f);
-    L = regexp(txt, '\r?\n', 'split');
-    L = L(~cellfun('isempty', L));
+    t = regexp(txt, '("(?:[^"]|"")*"|[^,\r\n]*)(,|\r?\n|$)', 'tokens');
     R = {};
-    for i = 1:numel(L)
-        t = regexp(L{i}, '(?:^|,)("(?:[^"]|"")*"|[^,]*)', 'tokens');
-        row = cellfun(@(x) x{1}, t, 'UniformOutput', false);
-        for j = 1:numel(row)
-            s = row{j};
-            if numel(s) >= 2 && s(1) == '"'
-                s = strrep(s(2:end - 1), '""', '"');
-            end
-            row{j} = s;
+    row = {};
+    i = 0;
+    for k = 1:numel(t)
+        s = t{k}{1};
+        if numel(t{k}) < 2, e = ''; else, e = t{k}{2}; end
+        if isempty(e) && isempty(s) && isempty(row), continue; end
+        if numel(s) >= 2 && s(1) == '"'
+            s = strrep(s(2:end - 1), '""', '"');
         end
-        R(i, 1:numel(row)) = row; %#ok<AGROW>
+        row{end + 1} = s; %#ok<AGROW>
+        if ~strcmp(e, ',')
+            i = i + 1;
+            R(i, 1:numel(row)) = row; %#ok<AGROW>
+            row = {};
+        end
     end
 end
 

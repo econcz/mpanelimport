@@ -10,7 +10,7 @@ function [T, info] = panelimport(file, varargin)
 %   halfyear, quarter, month, week or date, and one or more value
 %   variables, sorted by the units and the time variable.
 %   It is the MATLAB and GNU Octave version of the Stata command
-%   xtimportu 2.0.0.
+%   xtimportu 2.0.2.
 %
 %   T is a table in MATLAB (the variable labels, i.e. the original header
 %   text, in T.Properties.VariableDescriptions) and a scalar struct of
@@ -86,8 +86,20 @@ function [T, info] = panelimport(file, varargin)
 %   letters (A, B, ...) or v1, v2, ... (the position in the file).
 %
 %   Errors carry the identifier panelimport:r<rc> and Stata's message,
-%   where rc is the return code of xtimportu, e.g. panelimport:r459 for
-%   "no time periods found in the header or in a column".
+%   which ends with " (r(<rc>))", where rc is the return code of
+%   xtimportu, e.g. panelimport:r459 for "no time periods found in the
+%   header or in a column (r(459))". A file that does not exist and a
+%   worksheet that does not exist are r(601), a workbook that cannot be
+%   read r(603), an HTML or XML file r(610), option errors r(198), a
+%   column that is not found r(111), no periods r(459) and no data r(2000).
+%
+%   Long tables: the header is the row above the first period of any
+%   frequency, or the row above it that holds the name given in
+%   'timevar'. A time column without any period is an error (r(459));
+%   with 'tfrequency', half years, quarters and months are converted, but
+%   weeks and days are not (r(459)). Line breaks within quoted cells of
+%   delimited text are kept as in the file (CR LF or LF). Variable labels
+%   are kept whole (Stata cuts them at 80 characters).
 %
 %   Examples (README.md shows them with their output):
 %     T = panelimport('grunfeld.xlsx', 'generate', 'invest', 'float', true);
@@ -111,8 +123,34 @@ function [T, info] = panelimport(file, varargin)
 %
 %   See also READCELL, READTABLE.
 
-%   mpanelimport 2.0.0, port of the Stata command xtimportu 2.0.0.
+%   mpanelimport 2.0.2, port of the Stata command xtimportu 2.0.2.
 
+    try
+        [T, info] = import_(file, varargin{:});
+    catch e
+        rc_error_(e);
+    end
+end
+
+% ------------------------------------------------------------------------
+% every error carries Stata's return code: the identifier panelimport:r<rc>
+% and a message that ends with " (r(<rc>))"
+function rc_error_(e)
+    t = regexp(e.identifier, '^panelimport:r(\d+)$', 'tokens', 'once');
+    if isempty(t)
+        rc = '198';                     % an error of preformat(), ...
+    else
+        rc = t{1};
+    end
+    msg = e.message;
+    sfx = sprintf(' (r(%s))', rc);
+    if numel(msg) < numel(sfx) || ~strcmp(msg(end - numel(sfx) + 1:end), sfx)
+        msg = [msg, sfx];
+    end
+    error(struct('identifier', ['panelimport:r', rc], 'message', msg));
+end
+
+function [T, info] = import_(file, varargin)
     o = options_(varargin);
     o.notes = containers.Map('KeyType', 'double', 'ValueType', 'any');
     if xu_text_('octave')

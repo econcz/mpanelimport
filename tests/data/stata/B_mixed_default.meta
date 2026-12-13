@@ -1,0 +1,22 @@
+rc	0
+N	4
+N_g	2
+T	2
+header	1
+nonnumeric	0
+duplicates	2
+first	2020m2
+last	2020m10
+freq	monthly
+layout	long
+varlist	sales cost
+timevar	month
+panelvar	unit
+keep	type
+encoding	utf-8
+delimiter	,
+var	unit	str3	ISO
+var	type	str5	Type
+var	month	int	
+var	sales	double	Sales
+var	cost	double	Cost

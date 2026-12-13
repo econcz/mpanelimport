@@ -1,6 +1,6 @@
 function R = xu_core_(G, vn, hdr, o)
 % XU_CORE_ The parser of panelimport: the port of _xu_main() of Stata's
-%   xtimportu 2.0.0 and of the Mata functions it calls.
+%   xtimportu 2.0.2 and of the Mata functions it calls.
 %   R = xu_core_(G, vn, hdr, o): G is the grid of strings (a cell array),
 %   vn the names of its columns (Excel letters, v1, v2, ... or the names
 %   of a Stata dataset), hdr 1 if the first row of G holds the names
@@ -375,14 +375,38 @@ function R = long_(G, vn, cc, rr, hdr, tcol, F, gen, tos, o)
         err_(198, 'series() requires a wide table');
     end
     P = perv_(G(:, tcol), o.tformat, F, o);
+    % the header: the row above the first period of any frequency, or the
+    % row of the name of timevar() above it
+    Dr = find(~isnan(P(:, 2)));
+    if isempty(Dr)
+        err_(459, 'no time periods found in the time column');
+    end
+    if Dr(1) > 1, h = Dr(1) - 1; else, h = 0; end
+    if ~isempty(o.timevar)
+        tn0 = name_(strjoin(o.timevar, ' '), '-');
+        for r = 1:Dr(1) - 1
+            if strcmp(name_(G{r, tcol}, ''), tn0)
+                h = r;
+            end
+        end
+    end
     if ~isnan(F) && F <= 12 && ~any(P(:, 2) == F)
         P = down_(P, F);
     end
     if isnan(F)
         F = mode_(P(:, 2));
     end
-    Dr = find(P(:, 2) == F);
+    if ~isnan(F)
+        Dr = find(P(:, 2) == F);
+    else
+        Dr = zeros(0, 1);
+    end
     if isempty(Dr)
+        f = P(~isnan(P(:, 2)), 2);
+        if ~isnan(F) && F <= 12 && any(f > 12)
+            err_(459, sprintf('%s periods cannot be converted to %s periods', ...
+                fadj_(max(f)), fadj_(F)));
+        end
         err_(459, sprintf('no %s periods in the time column', fadj_(F)));
     end
     nper = sum(~isnan(P(:, 2)));
@@ -390,7 +414,6 @@ function R = long_(G, vn, cc, rr, hdr, tcol, F, gen, tos, o)
         note_(o, sprintf('note: %d row(s) of other frequencies left out', ...
             nper - numel(Dr)));
     end
-    if Dr(1) > 1, h = Dr(1) - 1; else, h = 0; end
     ic = zeros(1, 0);
     for c = 1:C
         if c ~= tcol && any(~cellfun('isempty', G(Dr, c)))
