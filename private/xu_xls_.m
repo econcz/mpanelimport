@@ -17,7 +17,7 @@ w = stream_(a, f);
 switch op
     case 'sheets'
         varargout{1} = {sh.name};
-    case 'read'
+    case {'read', 'bounds'}
         sheet = varargin{1};
         rng = '';
         if numel(varargin) >= 2, rng = varargin{2}; end
@@ -34,7 +34,8 @@ switch op
         if k < 1 || k > numel(sh)
             error('panelimport:r601', 'worksheet %d not found', k);
         end
-        [varargout{1:2}] = cells_(w, sh(k).pos, sst, isdate, d1904, rng);
+        [varargout{1:2}] = cells_(w, sh(k).pos, sst, isdate, d1904, rng, ...
+            strcmp(op, 'bounds'));
 end
 end
 
@@ -304,7 +305,7 @@ end
 % ------------------------------------------------------------------------
 % the cells of a sheet
 % ------------------------------------------------------------------------
-function [G, c0] = cells_(w, pos, sst, isdate, d1904, rng)
+function [G, c0] = cells_(w, pos, sst, isdate, d1904, rng, boundsOnly)
 n = numel(w);
 p = pos + 1;
 R = zeros(1, 0); C = R; V = {};
@@ -369,7 +370,11 @@ end
 keep = ~cellfun('isempty', V);
 R = R(keep); C = C(keep); V = V(keep);
 if ~isempty(rng)
-    [r0, c0, r1, c1] = xu_range_(rng, max([R, 0]), max([C, 0]));
+    [r0, c0, r1, c1] = xu_range_(rng, R, C);
+    if boundsOnly
+        G = [r0, c0, r1, c1];
+        return
+    end
 elseif isempty(V)
     G = cell(0, 0); c0 = 1;
     return

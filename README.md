@@ -2,7 +2,7 @@
 
 [![View mpanelimport on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185460-mpanelimport)
 
-**mpanelimport** is the MATLAB and GNU Octave version of the Stata command `xtimportu` 2.0.3. Its function `panelimport` reads a file that `readtable` alone does not turn into a panel — an Excel sheet with titles, notes and footers around the data, a CSV file with the periods in the header ("wide") or in a column ("long"), a header of two rows (years over quarters), merged cells, identifiers in several columns, several series in one table, missing-value codes such as `n/a` or `--`, thousands separators and decimal commas, the tab-delimited UTF-16 `.xls` exports of the IMF World Economic Outlook, SDMX files of Eurostat, the OECD or the ECB, or a Stata dataset — and returns one row per unit and period: the identifiers, a time variable and one or more value variables. It reproduces the results of Stata's `xtimportu` row for row and needs base MATLAB only, no toolboxes; in GNU Octave it needs no package and no Java.
+**mpanelimport** is the MATLAB and GNU Octave version of the Stata command `xtimportu` 2.0.4. Its function `panelimport` reads a file that `readtable` alone does not turn into a panel — an Excel sheet with titles, notes and footers around the data, a CSV file with the periods in the header ("wide") or in a column ("long"), a header of two rows (years over quarters), merged cells, identifiers in several columns, several series in one table, missing-value codes such as `n/a` or `--`, thousands separators and decimal commas, the tab-delimited UTF-16 `.xls` exports of the IMF World Economic Outlook, SDMX files of Eurostat, the OECD or the ECB, or a Stata dataset — and returns one row per unit and period: the identifiers, a time variable and one or more value variables. It reproduces the results of Stata's `xtimportu` row for row and needs base MATLAB only, no toolboxes; in GNU Octave it needs no package and no Java.
 
 The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020), see [Citing](#citing). mpanelimport shares its rules with the Stata command and with the [other versions](#other-versions) for R, Python and Julia; the [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -24,7 +24,7 @@ The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
 - [Tests and Parity with Stata](#tests-and-parity-with-stata)
 - [Other Versions](#other-versions)
-- [What's New in 2.0.3](#whats-new-in-203) · [What's New in 2.0.2](#whats-new-in-202)
+- [What's New in 2.0.4](#whats-new-in-204) · [What's New in 2.0.3](#whats-new-in-203) · [What's New in 2.0.2](#whats-new-in-202)
 - [Citing](#citing) · [Acknowledgments](#acknowledgments) · [License](#license)
 
 ## Installation
@@ -32,7 +32,7 @@ The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020)
 In MATLAB, install mpanelimport from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185460-mpanelimport) (Add-Ons › Get Add-Ons) or open `mpanelimport.mltbx` from the [latest release](https://github.com/econcz/mpanelimport/releases/latest); either installs the toolbox and adds it to the path. In GNU Octave, install the package from the latest release and load it:
 
 ```matlab
-pkg install "https://github.com/econcz/mpanelimport/releases/download/v2.0.3/mpanelimport-2.0.3.tar.gz"
+pkg install "https://github.com/econcz/mpanelimport/releases/download/v2.0.4/mpanelimport-2.0.4.tar.gz"
 pkg load mpanelimport
 ```
 
@@ -93,7 +93,7 @@ The columns of the chosen frequency are kept; columns of other frequencies, such
 
 ### Long Tables
 
-The rows with a period of the chosen frequency are the data; the header is the row above the first period of any frequency, or the row above it that holds the name given in `'timevar'`. A time column without any period is an error. Columns that are mostly numbers become value variables; the other columns are identifiers, all of which are kept. With `'tfrequency'`, periods of a higher frequency (half years, quarters or months, e.g. months for `'Y'`) become periods of that frequency, and `'aggregate'` combines them. For each unit and period, a reported year, half year, quarter or month takes precedence over daily observations. Where no such row exists, days can be converted to the requested frequency before aggregation. Weeks cannot be converted to these periods, nor days to weeks (459). A named time column can occur below row 20. Columns of whole numbers that are constant within each unit next to columns that vary, such as the decimals and the unit multiplier of SDMX files, are kept as identifiers.
+The rows with a period of the chosen frequency are the data; the header is the row above the first period of any frequency, or the row above it that holds the name given in `'timevar'`. A time column without any period is an error. Columns that are mostly numbers become value variables; the other columns are identifiers, all of which are kept. With `'tfrequency'`, periods of a higher frequency (half years, quarters or months, e.g. months for `'Y'`) become periods of that frequency, and `'aggregate'` combines them. For each unit and period, a reported year, half year, quarter or month takes precedence over daily observations. Where no such row exists, days can be converted to the requested frequency before aggregation. Weeks cannot be converted to these periods, nor days to weeks (459). A named time column can occur at any depth. For a name, `timevar` considers rows with at least two nonempty cells and stops before the first such row containing a recognized period. The last matching header wins, with ties in a row resolved from the left. A name found only in the data gives error 111. Columns of whole numbers that are constant within each unit next to columns that vary, such as the decimals and the unit multiplier of SDMX files, are kept as identifiers.
 
 ### Units
 
@@ -105,7 +105,7 @@ The default codes of missing values are an empty cell, `.`, `n/a`, `na`, `n.a.`,
 
 ## Examples
 
-The examples are those of the help file of Stata's `xtimportu`; the output shown was produced by running them with mpanelimport 2.0.3 in MATLAB R2026b, and it agrees with the output of `xtimportu` 2.0.3 in Stata. GNU Octave 11.3 gives the same values as a struct of columns (the periods as `datenum` values); Octave cannot write the `.xlsx` files of examples 1 and 3, which can be made in MATLAB, Excel or Stata.
+The examples are those of the help file of Stata's `xtimportu`; the output shown was produced by running them with mpanelimport 2.0.4 in MATLAB R2026b, and it agrees with the output of `xtimportu` 2.0.4 in Stata. GNU Octave 11.3 gives the same values as a struct of columns (the periods as `datenum` values); Octave cannot write the `.xlsx` files of examples 1 and 3, which can be made in MATLAB, Excel or Stata.
 
 ### 1. A Wide Excel Sheet
 
@@ -375,7 +375,7 @@ Stata saves the result with `saving(weo.dta, replace)`; in MATLAB, `writetable(T
 |---|---|---|
 | `'type'` | `'excel'`, `'delimited'`, `'dta'` [from the extension] | how the file is read |
 | `'sheet'` | name or number [the first sheet with periods] | the sheet of a workbook |
-| `'cellrange'` | e.g. `'A3:D5'` | a range within the sheet; `'B2'` starts there and `':D5'` ends at D5 |
+| `'cellrange'` | e.g. `'A3:D5'` | a range within the sheet; `'B2'` starts there and `':D5'` ends at D5. Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198. |
 | `'encoding'` | e.g. `'utf-8'`, `'latin1'`, `'utf-16le'`, `'windows-1250'` [detected] | encoding of delimited text |
 | `'delimiter'` | `','`, `';'`, `'\|'`, `'tab'`, ... [detected] | delimiter of delimited text |
 | `'preformat'` | function handle | `G = f(G)` on the grid of strings (a cell array) before it is parsed |
@@ -496,13 +496,13 @@ The notes report the columns of other frequencies, repeated periods and rows lef
 
 ## Tests and Parity with Stata
 
-The reference is the result of `xtimportu` 2.0.3 in Stata on 97 cases: 73 files (World Bank, IMF WEO, FRED, Eurostat, OECD, ECB, BIS, BoE, CNB, EIA, Fed, ILO, ONS, OWID, synthetic files with encodings, delimiters, quoted line breaks, decimal commas, two-row and merged headers, positional periods, totals, fiscal years, weeks, HTML and XML decoys, Excel dates and a Stata dataset), eight of which end in an error in Stata. Every case agrees with Stata — the stored results, the names, types and labels of the variables (the first 80 characters of the labels, Stata's limit) and every cell (numbers within a relative 10⁻¹⁰), or the error, whose message must end with Stata's return code, ` (r(<rc>))`. Three further batteries, 867 cases of options on the same files, 251 cases of an independent test (corrupt workbooks, quoted line breaks, mixed frequencies, weeks, impossible dates, the WEO of 2026, copies of the files under other names) and 218 cases from a second independent test, agree with Stata too (1,433 in total):
+The reference is the result of `xtimportu` 2.0.4 in Stata on 97 cases: 73 files (World Bank, IMF WEO, FRED, Eurostat, OECD, ECB, BIS, BoE, CNB, EIA, Fed, ILO, ONS, OWID, synthetic files with encodings, delimiters, quoted line breaks, decimal commas, two-row and merged headers, positional periods, totals, fiscal years, weeks, HTML and XML decoys, Excel dates and a Stata dataset), eight of which end in an error in Stata. Every case agrees with Stata — the stored results, the names, types and labels of the variables (the first 80 characters of the labels, Stata's limit) and every cell (numbers within a relative 10⁻¹⁰), or the error, whose message must end with Stata's return code, ` (r(<rc>))`. Four further batteries, 867 cases of options on the same files, 251 cases of an independent test (corrupt workbooks, quoted line breaks, mixed frequencies, weeks, impossible dates, the WEO of 2026, copies of the files under other names), 218 cases from a second independent test and 244 cases from a third, agree with Stata too (1,677 in total):
 
-| Platform | 97 cases | 867 cases | 251 cases | 218 cases |
-|---|---|---|---|---|
-| MATLAB R2026b (macOS arm64) | 97 of 97 | 867 of 867 | 251 of 251 | 218 of 218 |
-| MATLAB R2025b Update 7 | 97 of 97 | 867 of 867 | 251 of 251 | 218 of 218 |
-| GNU Octave 11.3 | 97 of 97 | 867 of 867 | 251 of 251 | 218 of 218 |
+| Platform | 97 cases | 867 cases | 251 cases | 218 cases | 244 cases |
+|---|---|---|---|---|---|
+| MATLAB R2026b (macOS arm64) | 97 of 97 | 867 of 867 | 251 of 251 | 218 of 218 | 244 of 244 |
+| MATLAB R2025b Update 7 | 97 of 97 | 867 of 867 | 251 of 251 | 218 of 218 | 244 of 244 |
+| GNU Octave 11.3 | 97 of 97 | 867 of 867 | 251 of 251 | 218 of 218 | 244 of 244 |
 
 The grids of strings of the readers were also compared with those of Stata's `import delimited` and `import excel, allstring`: they are identical for all 59 delimited files and, for the 17 sheets of the workbooks, apart from the display of date cells and the last digit of 8 numbers (see [Limitations](#limitations)).
 
@@ -510,7 +510,7 @@ The package ships 92 of the cases (75 of the first battery, those with inputs up
 
 ```matlab
 cd tests
-test_mpanelimport   % 87 checks in MATLAB, 86 in Octave (no table there)
+test_mpanelimport   % 104 checks in MATLAB, 103 in Octave (no table there)
 test_cases          % 92 of 92 cases agree with Stata
 ```
 
@@ -518,10 +518,15 @@ test_cases          % 92 of 92 cases agree with Stata
 
 The same command, with the same rules and the same examples, exists for:
 
-- **Stata**: [xtimportu](https://github.com/econcz/stata-xtimportu) 2.0.3 (SSC: `ssc install xtimportu`);
+- **Stata**: [xtimportu](https://github.com/econcz/stata-xtimportu) 2.0.4 (SSC: `ssc install xtimportu`);
 - **R**: [rpanelimport](https://github.com/econcz/rpanelimport) (data frames);
 - **Python**: [pypanelimport](https://github.com/econcz/pypanelimport) (pandas);
 - **Julia**: [PanelImport.jl](https://github.com/econcz/PanelImport.jl) (DataFrames.jl).
+
+## What's New in 2.0.4
+
+- `timevar` no longer treats a data value as a column name. It uses the last matching header before the data, even if an earlier match is in another column.
+- Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198.
 
 ## What's New in 2.0.3
 
@@ -550,7 +555,7 @@ The first version: a port of the Stata command `xtimportu` 2.0.0 (a complete red
 
 If you use mpanelimport in your work, please cite
 
-> Bolotov, I. (2026). mpanelimport: Import of time series and panel data from non-trivial spreadsheets and text files for MATLAB and GNU Octave (version 2.0.3) [MATLAB package]. https://github.com/econcz/mpanelimport
+> Bolotov, I. (2026). mpanelimport: Import of time series and panel data from non-trivial spreadsheets and text files for MATLAB and GNU Octave (version 2.0.4) [MATLAB package]. https://github.com/econcz/mpanelimport
 
 and the Stata command:
 
@@ -561,7 +566,7 @@ and the Stata command:
   author  = {Bolotov, Ilya},
   title   = {mpanelimport: Import of Time Series and Panel Data from Non-Trivial Files for MATLAB and GNU Octave},
   year    = {2026},
-  version = {2.0.3},
+  version = {2.0.4},
   url     = {https://github.com/econcz/mpanelimport}
 }
 ```

@@ -1,6 +1,6 @@
 function R = xu_core_(G, vn, hdr, o)
 % XU_CORE_ The parser of panelimport: the port of _xu_main() of Stata's
-%   xtimportu 2.0.3 and of the Mata functions it calls.
+%   xtimportu 2.0.4 and of the Mata functions it calls.
 %   R = xu_core_(G, vn, hdr, o): G is the grid of strings (a cell array),
 %   vn the names of its columns (Excel letters, v1, v2, ... or the names
 %   of a Stata dataset), hdr 1 if the first row of G holds the names
@@ -70,22 +70,33 @@ function R = main_(G, vn, hdr, o)
     end
     lc = 0; tcol = 0;
     nl = min(Rn, 500);
+    named = 0;
     if ~isempty(o.timevar)
+        if ~isempty(o.series)
+            err_(198, 'series() requires a wide table');
+        end
         hd = repmat({''}, 1, C);
         tn0 = name_(strjoin(o.timevar, ' '), '-');
+        % Last matching heading before the first observation, across columns.
         for r = 1:Rn
+            if nnz(~cellfun('isempty', G(r, :))) < 2, continue; end
+            P = perv_(G(r, :)', mask, 365, o);
+            if any(~isnan(P(:, 2))), break; end
             for j = 1:C
                 if strcmp(name_(G{r, j}, ''), tn0)
+                    named = r;
+                    hd(:) = {''};
                     hd{j} = G{r, j};
+                    break
                 end
             end
-            if any(~cellfun('isempty', hd)), break; end
         end
         kv = cols_(o.timevar, vn, hd, vn, cc, 'timevar()');
         if numel(kv) ~= 1
             err_(198, 'timevar(): one column required');
         end
         tcol = kv(1);
+        if isempty(hd{tcol}), named = 0; end
     else
         for j = 1:C
             P = perv_(G(1:nl, j), mask, F, o);
@@ -105,7 +116,7 @@ function R = main_(G, vn, hdr, o)
     if wide
         R = wide_(G, vn, cc, rr, hdr, h, two, Ph, F, gen, tos, o);
     else
-        R = long_(G, vn, cc, rr, hdr, tcol, F, gen, tos, o);
+        R = long_(G, vn, cc, rr, hdr, tcol, named, F, gen, tos, o);
     end
     R.dc = o.dc;
 end
@@ -369,28 +380,24 @@ function R = wide_(G, vn, cc, rr, hdr, h, two, Ph, F, gen, tos, o)
         dup, tv, o);
 end
 
-function R = long_(G, vn, cc, rr, hdr, tcol, F, gen, tos, o)
+function R = long_(G, vn, cc, rr, hdr, tcol, named, F, gen, tos, o)
     C = size(G, 2);
     nonnum = 0;
     if ~isempty(o.series)
         err_(198, 'series() requires a wide table');
     end
-    [P, daily] = perv_(G(:, tcol), o.tformat, F, o);
+    % Ignore dates in titles above a named header.
+    times = G(:, tcol);
+    if named, times(1:named) = {''}; end
+    [P, daily] = perv_(times, o.tformat, F, o);
     % the header: the row above the first period of any frequency, or the
     % row of the name of timevar() above it
     Dr = find(~isnan(P(:, 2)));
     if isempty(Dr)
         err_(459, 'no time periods found in the time column');
     end
-    if Dr(1) > 1, h = Dr(1) - 1; else, h = 0; end
-    if ~isempty(o.timevar)
-        tn0 = name_(strjoin(o.timevar, ' '), '-');
-        for r = 1:Dr(1) - 1
-            if strcmp(name_(G{r, tcol}, ''), tn0)
-                h = r;
-            end
-        end
-    end
+    h = Dr(1) - 1;
+    if named, h = named; end
     if ~isnan(F) && F <= 12 && ~any(P(:, 2) == F)
         P = down_(P, F);
     end

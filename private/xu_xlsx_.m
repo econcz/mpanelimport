@@ -1,7 +1,7 @@
 function varargout = xu_xlsx_(op, f, varargin)
 % XU_XLSX_ A reader of Excel 2007+ workbooks (.xlsx, .xlsm) in base
-%   MATLAB/GNU Octave (unzip and the XML of the sheets), used where
-%   readcell is not available (GNU Octave):
+%   MATLAB/GNU Octave (unzip and the XML of the sheets). MATLAB uses it
+%   for physical range bounds; Octave also uses it to read the values.
 %   s = xu_xlsx_('sheets', f)                  the names of the sheets
 %   [G, c0] = xu_xlsx_('read', f, sheet, rng)  the cells of a sheet (a
 %       name or a number) as strings, as Stata's import excel, allstring:
@@ -22,7 +22,7 @@ end
 switch op
     case 'sheets'
         varargout{1} = names;
-    case 'read'
+    case {'read', 'bounds'}
         sheet = varargin{1};
         rng = '';
         if numel(varargin) >= 2, rng = varargin{2}; end
@@ -39,7 +39,7 @@ switch op
         if k < 1 || k > numel(names)
             error('panelimport:r601', 'worksheet %d not found', k);
         end
-        [varargout{1:2}] = sheet_(d, targets{k}, rng, d1904);
+        [varargout{1:2}] = sheet_(d, targets{k}, rng, d1904, strcmp(op, 'bounds'));
 end
 end
 
@@ -86,17 +86,18 @@ v = regexp(a, ['(?:^|\s)', n, '="([^"]*)"'], 'tokens', 'once');
 if isempty(v), v = ''; else, v = v{1}; end
 end
 
-function [G, c0] = sheet_(d, target, rng, d1904)
+function [G, c0] = sheet_(d, target, rng, d1904, boundsOnly)
 x = read_(fullfile(d, strrep(target, '/', filesep)));
 ss = strings_(read_(fullfile(d, 'xl', 'sharedStrings.xml')));
 isdate = styles_(read_(fullfile(d, 'xl', 'styles.xml')));
-c = regexp(x, '<c\s([^>]*?)(?:/>|>([\s\S]*?)</c>)', 'tokens');
+% Keep both captures at the top level. MATLAB omits nested tokens.
+c = regexp(x, '<c\s([^>]*?)(/>|>[\s\S]*?</c>)', 'tokens');
 n = numel(c);
 R = zeros(n, 1); C = zeros(n, 1); V = cell(n, 1);
 r = 0; col = 0;
 for i = 1:n
     a = c{i}{1};
-    if numel(c{i}) > 1, body = c{i}{2}; else, body = ''; end
+    body = c{i}{2};
     ref = attr_(a, 'r');
     if ~isempty(ref)
         t = regexp(ref, '^([A-Z]+)(\d+)$', 'tokens', 'once');
@@ -139,7 +140,11 @@ end
 keep = ~cellfun('isempty', V);
 R = R(keep); C = C(keep); V = V(keep);
 if ~isempty(rng)
-    [r0, c0, r1, c1] = xu_range_(rng, max([R; 0]), max([C; 0]));
+    [r0, c0, r1, c1] = xu_range_(rng, R, C);
+    if boundsOnly
+        G = [r0, c0, r1, c1];
+        return
+    end
 elseif isempty(V)
     G = cell(0, 0); c0 = 1;
     return

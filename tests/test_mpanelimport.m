@@ -316,6 +316,30 @@ function test_mpanelimport()
     for cr = {'A0', 'B2:A2', 'A1:Z9999', 'A:C', 'A1:'}
         n = n + ok_(throws_(@() panelimport(g, 'cellrange', cr{1}), 198));
     end
+    % 2.0.4: a data value cannot supply the name of the time column.
+    for name = {'ghost_0_2021.csv', 'ghost_22_memo.csv'}
+        g = fullfile(D, 'new', name{1});
+        n = n + ok_(throws_(@() panelimport(g, 'timevar', 'ghost'), 111));
+    end
+    [T, info] = panelimport(fullfile(D, 'new', 'moved.csv'), ...
+        'timevar', 'obs', 'panel', 'id', q{:});
+    n = n + ok_(info.header == 3 && isequal(T.year, 2024) && T.price == 5);
+    % Addresses are absolute; the header is relative to the import.
+    for name = {'offset.xls', 'offset.xlsx'}
+        g = fullfile(D, 'new', name{1});
+        for cr = {'', ':E8', 'C5:E8'}
+            [T, info] = panelimport(g, 'panel', 'C', 'cellrange', cr{1}, q{:});
+            n = n + ok_(info.header == 1 && isequal(T.value, [11; 12; 21; 22]));
+        end
+        n = n + ok_(throws_(@() panelimport(g, 'cellrange', 'B4:E8'), 198));
+        n = n + ok_(throws_(@() panelimport(g, 'cellrange', 'C5:E5'), 2000));
+    end
+    g = fullfile(D, 'new', 'row2.xlsx');
+    for cr = {':C3', 'A2', 'A2:C3'}
+        [T, info] = panelimport(g, 'cellrange', cr{1}, q{:});
+        n = n + ok_(info.header == 1 && isequal(T.value, [2; 3]));
+    end
+    n = n + ok_(throws_(@() panelimport(g, 'cellrange', 'A1'), 198));
     fprintf('mpanelimport: %d tests passed\n', n);
 end
 

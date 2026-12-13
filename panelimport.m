@@ -10,7 +10,7 @@ function [T, info] = panelimport(file, varargin)
 %   halfyear, quarter, month, week or date, and one or more value
 %   variables, sorted by the units and the time variable.
 %   It is the MATLAB and GNU Octave version of the Stata command
-%   xtimportu 2.0.3.
+%   xtimportu 2.0.4.
 %
 %   T is a table in MATLAB (the variable labels, i.e. the original header
 %   text, in T.Properties.VariableDescriptions) and a scalar struct of
@@ -37,7 +37,10 @@ function [T, info] = panelimport(file, varargin)
 %     'sheet'       the sheet of a workbook (default: the first sheet with
 %                   periods and values)
 %     'cellrange'   first cell, last cell or both: 'A3', ':D5', 'A3:D5'.
-%                   Reversed or out-of-bounds ranges give r(198).
+%                   Addresses are absolute. An omitted start means the
+%                   first used row and column. The header counts from the
+%                   first row read. Reversed ranges or cells outside the
+%                   used area give r(198).
 %     'encoding'    encoding of delimited text (default: detected: UTF-8,
 %                   UTF-16LE/BE with or without a byte-order mark, latin1)
 %     'delimiter'   delimiter of delimited text, e.g. ',', ';', '|' or
@@ -96,7 +99,10 @@ function [T, info] = panelimport(file, varargin)
 %
 %   Long tables: the header is the row above the first period of any
 %   frequency, or the row above it that holds the name given in
-%   'timevar'. A named column can occur below row 20. A time column with
+%   'timevar'. There is no row limit for named headers. Among rows with
+%   at least two nonempty cells, use the last matching row before any
+%   period appears and its leftmost match. A name found only in the
+%   data gives r(111). A time column with
 %   no periods gives r(459). For years, half years, quarters or months,
 %   a reported value takes precedence over converted days for the same
 %   unit and period before aggregation. Weeks cannot be converted to
@@ -126,7 +132,7 @@ function [T, info] = panelimport(file, varargin)
 %
 %   See also READCELL, READTABLE.
 
-%   mpanelimport 2.0.3, port of the Stata command xtimportu 2.0.3.
+%   mpanelimport 2.0.4, port of the Stata command xtimportu 2.0.4.
 
     try
         [T, info] = import_(file, varargin{:});

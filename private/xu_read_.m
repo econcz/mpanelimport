@@ -431,15 +431,20 @@ if ~isempty(sheet)
     args = {'Sheet', sheet};
 end
 try
-    C = readcell(f, args{:}, 'Range', 'A1');
+    % A starting cell alone lets readcell discard leading empty rows.
+    % Resolve physical addresses first and request the exact rectangle.
+    c0 = 1;
+    address = 'A1';
+    if ~isempty(rng)
+        rd = own_reader_(f);
+        box = rd('bounds', f, sheet, rng);
+        c0 = box(2);
+        address = sprintf('%s%d:%s%d', letter_(c0), box(1), ...
+            letter_(box(4)), box(3));
+    end
+    C = readcell(f, args{:}, 'Range', address);
 catch e
     corrupt_(e, f0);
-end
-if isempty(rng)
-    r0 = 1; c0 = 1;
-else
-    [r0, c0, r1, c1] = xu_range_(rng, size(C, 1), size(C, 2));
-    C = C(r0:r1, c0:c1);
 end
 G = repmat({''}, size(C));
 for i = 1:numel(C)
@@ -454,7 +459,6 @@ if isempty(rng) && ~isempty(G)
         G = cell(0, 0);
     else
         G = G(fr:end, fc:end);
-        r0 = r0 + fr - 1; %#ok<NASGU>
         c0 = c0 + fc - 1;
     end
 end
