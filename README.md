@@ -17,7 +17,10 @@ The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020)
   [3. A Header of Two Rows](#3-a-header-of-two-rows),
   [4. A Long Table of Daily Data](#4-a-long-table-of-daily-data),
   [5. The IMF World Economic Outlook](#5-the-imf-world-economic-outlook),
-  [6. Selecting and Renaming Units](#6-selecting-and-renaming-units)
+  [6. Selecting and Renaming Units](#6-selecting-and-renaming-units),
+  [7. Reported Totals](#7-reported-totals-and-daily-observations),
+  [8. Excel Ranges](#8-checking-an-excel-range),
+  [9. Missing Observations](#9-checking-for-missing-observations)
 - [User Reference](#user-reference) · [Options in Stata and the Other Versions](#options-in-stata-and-the-other-versions) · [Stored Results](#stored-results)
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
@@ -48,13 +51,21 @@ mpanelimport is written for MATLAB R2019b or later (`readcell` and `sheetnames` 
 
 ## Quick Start
 
+Run this block after installation. In GNU Octave, first run `pkg load
+mpanelimport`. `which` locates the installed function, so the example
+works from any folder.
+
 ```matlab
-T = panelimport('gdp.csv');                            % a table (MATLAB)
-[T, info] = panelimport('weo.xls', 'panel', 'iso', ...
-    'series', 'weosubjectcode', 'labels', 'subjectdescriptor units');
-T = panelimport('data.xlsx', 'sheet', 'Data', 'tfrequency', 'Q');
-S = panelimport('gdp.csv', 'output', 'struct');        % a struct of columns
+E = fullfile(fileparts(which('panelimport')), 'examples');
+[T, info] = panelimport(fullfile(E, 'gdp.csv'), 'dpcomma', true);
+disp(info.freq)
+disp(T.value)
+assert(info.N_g == 2 && info.T == 3 && numel(T.value) == 6)
 ```
+
+The two countries have three quarters each. The values for Austria are
+−2.4, −11.8 and 11.3. Czechia has −3.1, −8.9 and a missing value (`NaN`).
+Use `'output', 'struct'` to get columns in a struct in both programs.
 
 `panelimport` returns the panel, sorted by the units and the time variable, and a struct `info` with the stored results of `xtimportu` (the layout, the header row, the number of units and periods, the frequency, the names of the variables, the encoding and the delimiter, ...), the variable labels and the notes.
 
@@ -105,23 +116,29 @@ The default codes of missing values are an empty cell, `.`, `n/a`, `na`, `n.a.`,
 
 ## Examples
 
-The examples are those of the help file of Stata's `xtimportu`; the output shown was produced by running them with mpanelimport 2.0.2 in MATLAB R2026b, and it agrees with the output of `xtimportu` 2.0.2 in Stata. GNU Octave 11.3 gives the same values as a struct of columns (the periods as `datenum` values); Octave cannot write the `.xlsx` files of examples 1 and 3, which can be made in MATLAB, Excel or Stata.
+Run the following line once before choosing a numbered example. All
+files ship with the MATLAB toolbox and the GNU Octave package. The
+examples read the original files without changing them. The output below
+is from MATLAB R2026b. In GNU Octave 11.3 the result is a struct of
+columns, and dates are serial day numbers (`datenum`).
+
+```matlab
+E = fullfile(fileparts(which('panelimport')), 'examples');
+```
 
 ### 1. A Wide Excel Sheet
 
-Grunfeld's investment data (10 firms, 1935–1954), one column per year. The data come from Stata Press as a Stata dataset, which `panelimport` reads too; the sheet `company, 1935, 1936, ..., 1954` is written with `writecell`.
+Grunfeld's investment data cover 10 firms from 1935 through 1954.
+Each year has its own column in the workbook. The importer stacks the
+20 years for each firm and names the new value column `invest`.
 
 ```matlab
-websave('grunfeld.dta', 'https://www.stata-press.com/data/r19/grunfeld.dta');
-G = panelimport('grunfeld.dta', 'panel', 'company', 'quiet', true);
-C = [{'company'}, num2cell(1935:1954)];
-for c = 1:10
-    C(end + 1, :) = [{c}, num2cell(G.invest(G.unit == c))'];
+T = panelimport(fullfile(E, 'grunfeld.xlsx'), 'generate', 'invest', 'float', true);
+if isstruct(T)
+    disp(T.invest(1:3))
+else
+    head(T, 3)
 end
-writecell(C, 'grunfeld.xlsx');
-
-T = panelimport('grunfeld.xlsx', 'generate', 'invest', 'float', true);
-head(T, 3)
 class(T.invest)
 ```
 
@@ -141,15 +158,7 @@ ans =
 A semicolon-delimited file with a title, decimal commas, a missing-value code and a note below the data:
 
 ```matlab
-fid = fopen('gdp.csv', 'w');
-fprintf(fid, 'Table 1. Real GDP growth, percent\n\n');
-fprintf(fid, 'Country;2020Q1;2020Q2;2020Q3\n');
-fprintf(fid, 'Austria;-2,4;-11,8;11,3\n');
-fprintf(fid, 'Czechia;-3,1;-8,9;n/a\n\n');
-fprintf(fid, 'Note: preliminary\n');
-fclose(fid);
-
-T = panelimport('gdp.csv', 'dpcomma', true)
+T = panelimport(fullfile(E, 'gdp.csv'), 'dpcomma', true)
 ```
 
 ```
@@ -173,13 +182,7 @@ The header is in row 2 because Stata (and `panelimport`) leave out the empty lin
 Years over quarters, the years in merged cells:
 
 ```matlab
-C = {'Region', 2020, [], [], [], 2021, []; ...
-     [], 'Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'; ...
-     'North', 1, 2, 3, 4, 5, 6; ...
-     'South', 7, 8, 9, 10, 11, 12};
-writecell(C, 'quarters.xlsx');
-
-T = panelimport('quarters.xlsx')
+T = panelimport(fullfile(E, 'quarters.xlsx'))
 ```
 
 ```
@@ -207,8 +210,12 @@ T =
 `sp500.csv` holds the columns `date`, `open` and `close` of Stata's example dataset `sp500` (`sysuse sp500` and `export delimited date open close using sp500.csv` in Stata):
 
 ```matlab
-[T, info] = panelimport('sp500.csv');
-head(T, 3)
+[T, info] = panelimport(fullfile(E, 'sp500.csv'));
+if isstruct(T)
+    disp([T.open(1:3) T.close(1:3)])
+else
+    head(T, 3)
+end
 info
 ```
 
@@ -247,23 +254,10 @@ info =
 
 The layout of the WEO database: tab-delimited text with an `.xls` extension, as the WEO exports.
 
-```matlab
-fid = fopen('weo.xls', 'w');
-fprintf(fid, '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n', 'WEO Country Code', 'ISO', ...
-    'WEO Subject Code', 'Country', 'Subject Descriptor', 'Units', '2020', ...
-    '2021', 'Estimates Start After');
-fprintf(fid, '935\tCZE\tNGDP_RPCH\tCzech Republic\tGross domestic product, constant prices\tPercent change\t-5.5\t3.5\t2021\n');
-fprintf(fid, '935\tCZE\tLUR\tCzech Republic\tUnemployment rate\tPercent of total labor force\t2.6\t2.8\t2021\n');
-fprintf(fid, '936\tSVK\tNGDP_RPCH\tSlovak Republic\tGross domestic product, constant prices\tPercent change\t-3.3\t4.9\t2021\n');
-fprintf(fid, '936\tSVK\tLUR\tSlovak Republic\tUnemployment rate\tPercent of total labor force\t6.7\tn/a\t2021\n');
-fprintf(fid, '\nInternational Monetary Fund, World Economic Outlook Database\n');
-fclose(fid);
-```
-
 One variable `value`; the units are `weocountrycode`, `iso` and `weosubjectcode`, and the constant column "Estimates Start After" is kept:
 
 ```matlab
-T = panelimport('weo.xls')
+T = panelimport(fullfile(E, 'weo.xls'))
 ```
 
 ```
@@ -286,9 +280,9 @@ T =
 One variable per subject (`lur`, `ngdp_rpch`), labeled by the descriptor and the units; the unit is the ISO code:
 
 ```matlab
-T = panelimport('weo.xls', 'panel', 'iso', 'keep', 'country', ...
+[T, info] = panelimport(fullfile(E, 'weo.xls'), 'panel', 'iso', 'keep', 'country', ...
     'series', 'weosubjectcode', 'labels', 'subjectdescriptor units')
-T.Properties.VariableDescriptions'
+disp(info.labels(:))
 ```
 
 ```
@@ -316,7 +310,7 @@ In Stata, `encode unit, generate(id)` and `xtset id year` follow; in MATLAB, `fi
 ### 6. Selecting and Renaming Units
 
 ```matlab
-[T, info] = panelimport('weo.xls', 'regex', 'CZE|SVK', ...
+[T, info] = panelimport(fullfile(E, 'weo.xls'), 'regex', 'CZE|SVK', ...
     'encode', 'Czechia|Slovakia', 'panel', 'iso', 'series', 'weosubjectcode')
 ```
 
@@ -356,6 +350,67 @@ info =
 ```
 
 Stata saves the result with `saving(weo.dta, replace)`; in MATLAB, `writetable(T, 'weo.csv')` or `save weo T`.
+
+### 7. Reported Totals and Daily Observations
+
+Store X reports both daily sales and an annual total. Store Y reports
+only daily sales. Adding every row would double X's sales. Request years
+and specify how to combine observations for stores without a total.
+
+```matlab
+[T, info] = panelimport(fullfile(E, 'sales.csv'), 'timevar', 'obs', ...
+    'tfrequency', 'Y', 'aggregate', 'sum');
+assert(isequal(T.sales(:), [5; 11]) && info.duplicates == 1)
+disp([T.year T.sales])
+```
+
+```text
+        2024           5
+        2024          11
+```
+
+X's reported total takes precedence. Y's two daily rows become one
+annual observation, so `duplicates` counts one extra row. The importer
+makes the choice separately for each unit and period. For a stock rather
+than a flow, check the order of the rows and consider taking the last value.
+
+### 8. Checking an Excel Range
+
+Take the first two firms and the first two years from the Grunfeld
+workbook. Include the header and the firm identifier in the selection.
+
+```matlab
+[T, info] = panelimport(fullfile(E, 'grunfeld.xlsx'), ...
+    'cellrange', 'A1:C3', 'generate', 'invest');
+assert(info.header == 1 && info.N_g == 2 && info.T == 2 && info.N == 4)
+disp([T.year T.invest])
+```
+
+The first firm invested 317.6 in 1935 and 391.8 in 1936; the second
+invested 209.9 and 355.3. The four rows are sorted by firm, then year.
+
+For a table occupying `D5:F8`, `:F8` starts at D5. The first header row
+then refers to worksheet row 5. The physical column letters remain D
+through F. Formatting alone does not extend the populated rectangle.
+Starting at A1 gives code 198. Selecting only the header gives 2000.
+A populated time column without recognized periods gives 459; check
+the range before changing the date mask.
+
+### 9. Checking for Missing Observations
+
+One quarter for Czechia contains `n/a`. Count the rows before and after
+using `noempty` to distinguish a missing observation from a zero.
+
+```matlab
+f = fullfile(E, 'gdp.csv');
+A = panelimport(f, 'dpcomma', true);
+B = panelimport(f, 'dpcomma', true, 'noempty', true);
+assert(numel(A.value) == 6 && sum(isnan(A.value)) == 1)
+assert(numel(B.value) == 5 && ~any(isnan(B.value)))
+```
+
+The default keeps all six rows. With `noempty`, Austria still has three
+quarters, but Czechia has only two. The resulting panel is unbalanced.
 
 ## User Reference
 
@@ -434,7 +489,7 @@ The options have the same names in all versions (as arguments in R, Python and J
 | Field | Meaning |
 |---|---|
 | `N`, `N_g`, `T` | numbers of observations, units and periods |
-| `header` | the row of the header in the file (0 if none); empty lines of delimited text are not counted, and a sheet is counted from its first row with a value |
+| `header` | header row in the selected grid (0 if absent); skip empty lines in delimited text and count an Excel range from the first selected row |
 | `nonnumeric` | number of non-numeric cells set to missing |
 | `duplicates` | number of repeated rows left out (or combined by `'aggregate'`) |
 | `first`, `last` | the first and last periods, as Stata displays them (`2019`, `2020h1`, `1947q1`, `2023m1`, `2020w5`, `01jan2020`) |
@@ -469,7 +524,7 @@ The notes report the columns of other frequencies, repeated periods and rows lef
 | the header or the time column is not the intended one | another row has more periods | `'preformat', @(G) G(4:end, :)`, `'cellrange'`, `'timevar'`, `'tformat'` or `'tfrequency'` |
 | many non-numeric cells | decimal commas or unknown codes | `'dpcomma', true` or `'missing'` |
 | `column ... not found` for a header with blanks | a text is split at blanks | pass a cell array: `{'Country Name'}` |
-| identifiers are numbers | all of them are numbers | `'postformat'` or convert them afterwards |
+| identifiers are numbers | all of them are numbers | `'postformat'` or convert them afterward |
 | "These package root folders are on the MATLAB path, but the associated packages are not installed" (R2026b) | `addpath` of a copy of the source, whose folder has `resources/mpackage.json` | harmless; install `mpanelimport.mltbx` or use `mpminstall`, or `warning('off', 'MATLAB:mpath:uninstalledPackagesOnPath')` |
 | a workbook is not read in GNU Octave | a feature that the readers of the package do not know (e.g. an encrypted or BIFF5 workbook) | save it as `.xlsx` or CSV |
 

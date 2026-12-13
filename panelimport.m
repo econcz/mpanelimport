@@ -110,17 +110,30 @@ function [T, info] = panelimport(file, varargin)
 %   CR, LF and CR LF within a field. Variable labels
 %   are kept whole (Stata cuts them at 80 characters).
 %
-%   Examples (README.md shows them with their output):
-%     T = panelimport('grunfeld.xlsx', 'generate', 'invest', 'float', true);
-%     T = panelimport('gdp.csv', 'dpcomma', true);
-%     T = panelimport('quarters.xlsx');
-%     T = panelimport('sp500.csv');
-%     T = panelimport('weo.xls');
-%     [T, info] = panelimport('weo.xls', 'panel', 'iso', 'keep', ...
+%   Examples (MATLAB and GNU Octave; see README.md for output):
+%     E = fullfile(fileparts(which('panelimport')), 'examples');
+%     T = panelimport(fullfile(E, 'grunfeld.xlsx'), 'generate', ...
+%         'invest', 'float', true);
+%     T = panelimport(fullfile(E, 'gdp.csv'), 'dpcomma', true);
+%     assert(numel(T.value) == 6 && sum(isnan(T.value)) == 1)
+%     T = panelimport(fullfile(E, 'quarters.xlsx'));
+%     T = panelimport(fullfile(E, 'sp500.csv'));
+%     f = fullfile(E, 'weo.xls');
+%     T = panelimport(f);
+%     [T, info] = panelimport(f, 'panel', 'iso', 'keep', ...
 %         'country', 'series', 'weosubjectcode', 'labels', ...
 %         'subjectdescriptor units');
-%     [T, info] = panelimport('weo.xls', 'regex', 'CZE|SVK', 'encode', ...
+%     [T, info] = panelimport(f, 'regex', 'CZE|SVK', 'encode', ...
 %         'Czechia|Slovakia', 'panel', 'iso', 'series', 'weosubjectcode');
+%     assert(info.N_g == 2 && info.T == 2 && info.N == 4)
+%
+%   Select the first two firms and the first two years, including the
+%   header and firm column. The header is counted from the first row
+%   of the selection. Formatting outside the data does not extend it.
+%     [T, info] = panelimport(fullfile(E, 'grunfeld.xlsx'), ...
+%         'cellrange', 'A1:C3', 'generate', 'invest');
+%     assert(info.header == 1 && numel(T.invest) == 4)
+%     disp([T.year T.invest])
 %
 %   MATLAB reads Excel workbooks with readcell; GNU Octave reads them
 %   (.xlsx, .xlsm and the binary .xls) with readers of the package, without
