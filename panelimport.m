@@ -10,7 +10,7 @@ function [T, info] = panelimport(file, varargin)
 %   halfyear, quarter, month, week or date, and one or more value
 %   variables, sorted by the units and the time variable.
 %   It is the MATLAB and GNU Octave version of the Stata command
-%   xtimportu 2.0.2.
+%   xtimportu 2.0.3.
 %
 %   T is a table in MATLAB (the variable labels, i.e. the original header
 %   text, in T.Properties.VariableDescriptions) and a scalar struct of
@@ -36,7 +36,8 @@ function [T, info] = panelimport(file, varargin)
 %                   delimited text, and an HTML or XML file is an error
 %     'sheet'       the sheet of a workbook (default: the first sheet with
 %                   periods and values)
-%     'cellrange'   a range of a sheet, e.g. 'A3:D5'
+%     'cellrange'   first cell, last cell or both: 'A3', ':D5', 'A3:D5'.
+%                   Reversed or out-of-bounds ranges give r(198).
 %     'encoding'    encoding of delimited text (default: detected: UTF-8,
 %                   UTF-16LE/BE with or without a byte-order mark, latin1)
 %     'delimiter'   delimiter of delimited text, e.g. ',', ';', '|' or
@@ -95,10 +96,12 @@ function [T, info] = panelimport(file, varargin)
 %
 %   Long tables: the header is the row above the first period of any
 %   frequency, or the row above it that holds the name given in
-%   'timevar'. A time column without any period is an error (r(459));
-%   with 'tfrequency', half years, quarters and months are converted, but
-%   weeks and days are not (r(459)). Line breaks within quoted cells of
-%   delimited text are kept as in the file (CR LF or LF). Variable labels
+%   'timevar'. A named column can occur below row 20. A time column with
+%   no periods gives r(459). For years, half years, quarters or months,
+%   a reported value takes precedence over converted days for the same
+%   unit and period before aggregation. Weeks cannot be converted to
+%   those frequencies, nor days to weeks (r(459)). Quoted text preserves
+%   CR, LF and CR LF within a field. Variable labels
 %   are kept whole (Stata cuts them at 80 characters).
 %
 %   Examples (README.md shows them with their output):
@@ -123,7 +126,7 @@ function [T, info] = panelimport(file, varargin)
 %
 %   See also READCELL, READTABLE.
 
-%   mpanelimport 2.0.2, port of the Stata command xtimportu 2.0.2.
+%   mpanelimport 2.0.3, port of the Stata command xtimportu 2.0.3.
 
     try
         [T, info] = import_(file, varargin{:});

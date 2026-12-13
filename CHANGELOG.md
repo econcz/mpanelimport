@@ -3,6 +3,15 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [2.0.3] – 2026-12-13
+
+### Fixed
+
+- In a long table, a reported year, half year, quarter or month takes precedence over daily observations for that unit and period. The importer drops the overlapping days before counting duplicates or aggregating, regardless of row order. It keeps days for other units and periods.
+- `timevar` now finds a named column even when its header is below row 20.
+- Excel ranges must be ordered and within the worksheet's used bounds. Use `A1:C3`, `B2` (from B2 onward) or `:C3` (through C3). Invalid ranges, including `B2:`, give error 198.
+- Quoted text preserves lone CR, LF and CR LF separately, including when they occur in the same cell.
+
 ## [2.0.2] – 2026-12-13
 
 The port of `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions. The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
@@ -11,7 +20,7 @@ The port of `xtimportu` 2.0.2, which corrects errors found by an independent tes
 
 - A time column without any period (e.g. text, or compact dates such as `20240229` or `1963/07/23` without `'tformat'`) stops with `no time periods found in the time column` (`panelimport:r459`) before the frequency is selected.
 - In a long table, the header is found before the rows are selected by frequency: it is the row above the first period of any frequency, or the row above it that holds the name given in `'timevar'`. A first row of another frequency (e.g. a year above months with `'tfrequency', 'M'`) no longer takes the place of the header; the ONS file of the tests now has its header in row 8.
-- Weeks and days cannot be converted to half years, quarters, months or years: with no period of `'tfrequency'` in the time column, the error is `weekly periods cannot be converted to yearly periods` (or similar, `r459`) instead of `no yearly periods in the time column`.
+- Requests to convert weeks to years, half years, quarters or months give a clear error (459).
 - Line breaks within quoted cells of delimited text are kept as in the file: CR LF stays CR LF and a lone LF stays LF, whatever the line ends of the records (before, CR LF became LF).
 - Every error carries Stata's return code: the identifier `panelimport:r<rc>` and a message that ends with ` (r(<rc>))`. A corrupt `.xlsx` or `.xls` file is `r(603)` (`... could not be read as an Excel workbook`) instead of an error of `readcell` (MATLAB) or an index error (GNU Octave); a worksheet that does not exist is `r(601)` (`worksheet ... not found`); an error of a `'preformat'` or `'postformat'` function is `r(198)`.
 

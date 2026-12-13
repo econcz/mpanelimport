@@ -431,24 +431,15 @@ if ~isempty(sheet)
     args = {'Sheet', sheet};
 end
 try
-    if isempty(rng)
-        C = readcell(f, args{:}, 'Range', 'A1');
-    else
-        C = readcell(f, args{:}, 'Range', rng);
-    end
+    C = readcell(f, args{:}, 'Range', 'A1');
 catch e
     corrupt_(e, f0);
 end
 if isempty(rng)
     r0 = 1; c0 = 1;
 else
-    [r0, c0, r1, c1] = range_(rng);
-    if ~isnan(r1)
-        D = cell(r1 - r0 + 1, c1 - c0 + 1);
-        D(1:min(end, size(C, 1)), 1:min(end, size(C, 2))) = ...
-            C(1:min(end, size(D, 1)), 1:min(end, size(D, 2)));
-        C = D;
-    end
+    [r0, c0, r1, c1] = xu_range_(rng, size(C, 1), size(C, 2));
+    C = C(r0:r1, c0:c1);
 end
 G = repmat({''}, size(C));
 for i = 1:numel(C)
@@ -468,26 +459,6 @@ if isempty(rng) && ~isempty(G)
     end
 end
 vn = arrayfun(@(j) letter_(c0 + j - 1), 1:size(G, 2), 'UniformOutput', false);
-end
-
-function [r0, c0, r1, c1] = range_(rng)
-t = regexp(upper(rng), '^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$', 'tokens', 'once');
-r1 = NaN; c1 = NaN;
-if isempty(t)
-    r0 = 1; c0 = 1;
-    return
-end
-c0 = col_(t{1}); r0 = str2double(t{2});
-if numel(t) >= 4 && ~isempty(t{3})
-    c1 = col_(t{3}); r1 = str2double(t{4});
-end
-end
-
-function c = col_(l)
-c = 0;
-for i = 1:numel(l)
-    c = c * 26 + double(l(i)) - 64;
-end
 end
 
 function l = letter_(c)

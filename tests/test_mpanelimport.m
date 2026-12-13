@@ -268,7 +268,7 @@ function test_mpanelimport()
     [~, info] = panelimport(fullfile(D, 'ons', 'd7g7.csv'), 'tfrequency', ...
         'M', q{:});
     n = n + ok_(info.header == 8 && strcmp(info.freq, 'monthly'));
-    % weeks and days are not converted to months, quarters or years
+    % weeks are not converted to months, quarters or years
     g = put_(tmp, 'w2y.csv', sprintf('id,obs,price\nX,2022W1,2\nX,2022W3,3\n'));
     n = n + ok_(throws_(@() panelimport(g, 'timevar', 'obs', 'tfrequency', ...
         'Y', 'quiet', true), 459, ...
@@ -295,6 +295,27 @@ function test_mpanelimport()
         603));
     n = n + ok_(throws_(@() panelimport(fullfile(D, 'new', 'months.xlsx'), ...
         'sheet', 'Not present'), 601, 'worksheet Not present not found (r(601))'));
+    % 2.0.3: daily fallback by unit and period after a long preamble
+    x = {'X,2024-02-28,2', 'X,2024-02-29,3', 'X,2024,5'};
+    opts = {'panel', 'id', 'timevar', 'obs', 'tfrequency', 'Y', q{:}};
+    for k = 1:2
+        g = put_(tmp, 'overlap.csv', [repmat(sprintf('note,,\n'), 1, 20), ...
+            sprintf('id,Obs.,price\n'), sprintf('%s\n', x{:}), ...
+            sprintf('X,2025-03-04,8\nY,2024-02-28,4\nY,2024-02-29,7\n')]);
+        [T, info] = panelimport(g, opts{:}, 'aggregate', 'sum');
+        n = n + ok_(info.header == 21 && info.duplicates == 1);
+        n = n + ok_(isequal(T.price, [5; 8; 11]));
+        T = panelimport(g, opts{:});
+        n = n + ok_(isequal(T.price, [5; 8; 4]));
+        x = fliplr(x);
+    end
+    g = put_(tmp, 'mixed.csv', sprintf('id,nm,2020,2021\nA,"a\rb\r\nc\nd",1,2\n'));
+    T = panelimport(g, 'panel', 'id', 'keep', 'nm', q{:});
+    n = n + ok_(isequal(T.nm, repmat({sprintf('a\rb\r\nc\nd')}, 2, 1)));
+    g = fullfile(D, 'new', 'months.xlsx');
+    for cr = {'A0', 'B2:A2', 'A1:Z9999', 'A:C', 'A1:'}
+        n = n + ok_(throws_(@() panelimport(g, 'cellrange', cr{1}), 198));
+    end
     fprintf('mpanelimport: %d tests passed\n', n);
 end
 

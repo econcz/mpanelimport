@@ -1,6 +1,6 @@
 function R = xu_core_(G, vn, hdr, o)
 % XU_CORE_ The parser of panelimport: the port of _xu_main() of Stata's
-%   xtimportu 2.0.2 and of the Mata functions it calls.
+%   xtimportu 2.0.3 and of the Mata functions it calls.
 %   R = xu_core_(G, vn, hdr, o): G is the grid of strings (a cell array),
 %   vn the names of its columns (Excel letters, v1, v2, ... or the names
 %   of a Stata dataset), hdr 1 if the first row of G holds the names
@@ -73,12 +73,13 @@ function R = main_(G, vn, hdr, o)
     if ~isempty(o.timevar)
         hd = repmat({''}, 1, C);
         tn0 = name_(strjoin(o.timevar, ' '), '-');
-        for j = 1:C
-            for r = 1:min(Rn, 20)
+        for r = 1:Rn
+            for j = 1:C
                 if strcmp(name_(G{r, j}, ''), tn0)
                     hd{j} = G{r, j};
                 end
             end
+            if any(~cellfun('isempty', hd)), break; end
         end
         kv = cols_(o.timevar, vn, hd, vn, cc, 'timevar()');
         if numel(kv) ~= 1
@@ -374,7 +375,7 @@ function R = long_(G, vn, cc, rr, hdr, tcol, F, gen, tos, o)
     if ~isempty(o.series)
         err_(198, 'series() requires a wide table');
     end
-    P = perv_(G(:, tcol), o.tformat, F, o);
+    [P, daily] = perv_(G(:, tcol), o.tformat, F, o);
     % the header: the row above the first period of any frequency, or the
     % row of the name of timevar() above it
     Dr = find(~isnan(P(:, 2)));
@@ -477,6 +478,14 @@ function R = long_(G, vn, cc, rr, hdr, tcol, F, gen, tos, o)
     end
     tstr = arrayfun(@(t) sprintf('%.0f', t), tv, 'UniformOutput', false);
     [u, ng] = group_(strcat(key, {char(31)}, tstr));
+    % A reported period takes precedence over converted days for this key.
+    if F <= 12 && any(daily(Dr)) && ~all(daily(Dr))
+        reported = false(ng, 1);
+        reported(u(~daily(Dr))) = true;
+        keep = ~daily(Dr) | ~reported(u);
+        Dr = Dr(keep); S = S(keep, :); X = X(keep, :);
+        tv = tv(keep); u = u(keep);
+    end
     rep = zeros(ng, 1);
     for i = 1:numel(Dr)
         if ~rep(u(i)), rep(u(i)) = i; end
@@ -1009,7 +1018,7 @@ function P = days_(P, F, mask)
     end
 end
 
-function P = perv_(s, mask, F, o)
+function [P, daily] = perv_(s, mask, F, o)
     s = s(:);
     P = nan(numel(s), 2);
     dmy = dmy_(s);
@@ -1055,6 +1064,7 @@ function P = perv_(s, mask, F, o)
             end
         end
     end
+    if nargout > 1, daily = P(:, 2) == 365; end
     P = days_(P, F, mask);
 end
 

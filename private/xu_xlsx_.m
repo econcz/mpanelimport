@@ -139,14 +139,7 @@ end
 keep = ~cellfun('isempty', V);
 R = R(keep); C = C(keep); V = V(keep);
 if ~isempty(rng)
-    t = regexp(upper(rng), '^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$', 'tokens', ...
-        'once');
-    c0 = col_(t{1}); r0 = str2double(t{2});
-    if numel(t) >= 4 && ~isempty(t{3})
-        c1 = col_(t{3}); r1 = str2double(t{4});
-    else
-        c1 = max([C; c0]); r1 = max([R; r0]);
-    end
+    [r0, c0, r1, c1] = xu_range_(rng, max([R; 0]), max([C; 0]));
 elseif isempty(V)
     G = cell(0, 0); c0 = 1;
     return
