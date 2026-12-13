@@ -10,7 +10,7 @@ function [T, info] = panelimport(file, varargin)
 %   halfyear, quarter, month, week or date, and one or more value
 %   variables, sorted by the units and the time variable.
 %   It is the MATLAB and GNU Octave version of the Stata command
-%   xtimportu 2.0.4.
+%   xtimportu 2.0.2.
 %
 %   T is a table in MATLAB (the variable labels, i.e. the original header
 %   text, in T.Properties.VariableDescriptions) and a scalar struct of
@@ -132,7 +132,7 @@ function [T, info] = panelimport(file, varargin)
 %
 %   See also READCELL, READTABLE.
 
-%   mpanelimport 2.0.4, port of the Stata command xtimportu 2.0.4.
+%   mpanelimport 2.0.2, port of the Stata command xtimportu 2.0.2.
 
     try
         [T, info] = import_(file, varargin{:});

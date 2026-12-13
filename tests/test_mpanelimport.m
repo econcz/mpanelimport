@@ -295,7 +295,7 @@ function test_mpanelimport()
         603));
     n = n + ok_(throws_(@() panelimport(fullfile(D, 'new', 'months.xlsx'), ...
         'sheet', 'Not present'), 601, 'worksheet Not present not found (r(601))'));
-    % 2.0.3: daily fallback by unit and period after a long preamble
+    % 2.0.2: daily fallback by unit and period after a long preamble
     x = {'X,2024-02-28,2', 'X,2024-02-29,3', 'X,2024,5'};
     opts = {'panel', 'id', 'timevar', 'obs', 'tfrequency', 'Y', q{:}};
     for k = 1:2
@@ -316,7 +316,7 @@ function test_mpanelimport()
     for cr = {'A0', 'B2:A2', 'A1:Z9999', 'A:C', 'A1:'}
         n = n + ok_(throws_(@() panelimport(g, 'cellrange', cr{1}), 198));
     end
-    % 2.0.4: a data value cannot supply the name of the time column.
+    % 2.0.2: a data value cannot supply the name of the time column.
     for name = {'ghost_0_2021.csv', 'ghost_22_memo.csv'}
         g = fullfile(D, 'new', name{1});
         n = n + ok_(throws_(@() panelimport(g, 'timevar', 'ghost'), 111));

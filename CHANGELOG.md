@@ -3,38 +3,25 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [2.0.4] – 2026-12-13
-
-### Fixed
-
-- `timevar` no longer treats a data value as a column name. It uses the last matching header before the data, even if an earlier match is in another column.
-- Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198.
-
-## [2.0.3] – 2026-12-13
-
-### Fixed
-
-- In a long table, a reported year, half year, quarter or month takes precedence over daily observations for that unit and period. The importer drops the overlapping days before counting duplicates or aggregating, regardless of row order. It keeps days for other units and periods.
-- `timevar` now finds a named column even when its header is below row 20.
-- Excel ranges must be ordered and within the worksheet's used bounds. Use `A1:C3`, `B2` (from B2 onward) or `:C3` (through C3). Invalid ranges, including `B2:`, give error 198.
-- Quoted text preserves lone CR, LF and CR LF separately, including when they occur in the same cell.
-
 ## [2.0.2] – 2026-12-13
 
 The port of `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions. The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
 
 ### Fixed
 
+- Long tables use the header before filtering by frequency. A named `timevar` can be below row 20. The last matching header before the data wins, even if the name moves to another column. A data value cannot supply the name.
+- A reported year, half year, quarter, or month takes precedence over daily observations for that unit and period. Days still contribute where no total is reported.
+- Populated cells determine the worksheet bounds. Formatting alone does not extend them. Column letters refer to the original worksheet, and header rows are counted from the selected grid. For example, if the data occupy `C5:E8`, then `C5`, `:E8`, and `C5:E8` select the same range. Invalid, reversed, or out-of-bounds ranges give error 198.
 - A time column without any period (e.g. text, or compact dates such as `20240229` or `1963/07/23` without `'tformat'`) stops with `no time periods found in the time column` (`panelimport:r459`) before the frequency is selected.
-- In a long table, the header is found before the rows are selected by frequency: it is the row above the first period of any frequency, or the row above it that holds the name given in `'timevar'`. A first row of another frequency (e.g. a year above months with `'tfrequency', 'M'`) no longer takes the place of the header; the ONS file of the tests now has its header in row 8.
+- In the ONS reference file, the header is now row 8 for every frequency selection.
 - Requests to convert weeks to years, half years, quarters or months give a clear error (459).
-- Line breaks within quoted cells of delimited text are kept as in the file: CR LF stays CR LF and a lone LF stays LF, whatever the line ends of the records (before, CR LF became LF).
+- Quoted fields preserve CR, LF, and CR LF exactly, even in the same cell.
 - Every error carries Stata's return code: the identifier `panelimport:r<rc>` and a message that ends with ` (r(<rc>))`. A corrupt `.xlsx` or `.xls` file is `r(603)` (`... could not be read as an Excel workbook`) instead of an error of `readcell` (MATLAB) or an index error (GNU Octave); a worksheet that does not exist is `r(601)` (`worksheet ... not found`); an error of a `'preformat'` or `'postformat'` function is `r(198)`.
 
 ### Changed
 
 - Variable labels are kept whole, as before; Stata cuts them at 80 characters (a documented difference).
-- `tests/test_mpanelimport.m` has 75 checks in MATLAB (74 in GNU Octave), with regression tests for the fixes above, a wide table with a single period of `'tfrequency'` and a file with a header but no data rows (`r(2000)`); `tests/test_cases.m` has 92 reference cases of Stata (17 new ones from the independent test) and checks the end of the error messages.
+- `tests/test_mpanelimport.m` has 104 checks in MATLAB (103 in GNU Octave), with regression tests for the fixes above, a wide table with a single period of `'tfrequency'` and a file with a header but no data rows (`r(2000)`); `tests/test_cases.m` has 92 reference cases of Stata (17 new ones from the independent test) and checks the end of the error messages.
 
 ## [2.0.0] – 2026-12-12
 

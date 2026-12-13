@@ -1,6 +1,6 @@
 function R = xu_core_(G, vn, hdr, o)
 % XU_CORE_ The parser of panelimport: the port of _xu_main() of Stata's
-%   xtimportu 2.0.4 and of the Mata functions it calls.
+%   xtimportu 2.0.2 and of the Mata functions it calls.
 %   R = xu_core_(G, vn, hdr, o): G is the grid of strings (a cell array),
 %   vn the names of its columns (Excel letters, v1, v2, ... or the names
 %   of a Stata dataset), hdr 1 if the first row of G holds the names
