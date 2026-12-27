@@ -145,7 +145,7 @@ function [T, info] = panelimport(file, varargin)
 %
 %   See also READCELL, READTABLE.
 
-%   mpanelimport 2.0.2, port of the Stata command xtimportu 2.0.2.
+%   mpanelimport 2.0.4, port of the Stata command xtimportu 2.0.2.
 
     try
         [T, info] = import_(file, varargin{:});

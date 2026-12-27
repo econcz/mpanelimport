@@ -2,6 +2,8 @@
 
 [![View mpanelimport on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185460-mpanelimport)
 
+![mpanelimport: from messy files to panel data](resources/mpanelimport.png)
+
 **mpanelimport** is the MATLAB and GNU Octave version of the Stata command `xtimportu` 2.0.2. Its function `panelimport` reads a file that `readtable` alone does not turn into a panel — an Excel sheet with titles, notes and footers around the data, a CSV file with the periods in the header ("wide") or in a column ("long"), a header of two rows (years over quarters), merged cells, identifiers in several columns, several series in one table, missing-value codes such as `n/a` or `--`, thousands separators and decimal commas, the tab-delimited UTF-16 `.xls` exports of the IMF World Economic Outlook, SDMX files of Eurostat, the OECD or the ECB, or a Stata dataset — and returns one row per unit and period: the identifiers, a time variable and one or more value variables. It reproduces the results of Stata's `xtimportu` row for row and needs base MATLAB only, no toolboxes; in GNU Octave it needs no package and no Java.
 
 The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020), see [Citing](#citing). mpanelimport shares its rules with the Stata command and with the [other versions](#other-versions) for R, Python and Julia; the [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -27,7 +29,7 @@ The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
 - [Tests and Parity with Stata](#tests-and-parity-with-stata)
 - [Other Versions](#other-versions)
-- [What's New in 2.0.2](#whats-new-in-202)
+- [What's New in 2.0.4](#whats-new-in-204)
 - [Citing](#citing) · [Acknowledgments](#acknowledgments) · [License](#license)
 
 ## Installation
@@ -35,7 +37,7 @@ The command is described in the help file of Stata's `xtimportu` (Bolotov, 2020)
 In MATLAB, install mpanelimport from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185460-mpanelimport) (Add-Ons › Get Add-Ons) or open `mpanelimport.mltbx` from the [latest release](https://github.com/econcz/mpanelimport/releases/latest); either installs the toolbox and adds it to the path. In GNU Octave, install the package from the latest release and load it:
 
 ```matlab
-pkg install "https://github.com/econcz/mpanelimport/releases/download/v2.0.2/mpanelimport-2.0.2.tar.gz"
+pkg install "https://github.com/econcz/mpanelimport/releases/download/v2.0.4/mpanelimport-2.0.4.tar.gz"
 pkg load mpanelimport
 ```
 
@@ -580,7 +582,11 @@ The same command, with the same rules and the same examples, exists for:
 - **Python**: [pypanelimport](https://github.com/econcz/pypanelimport) (pandas);
 - **Julia**: [PanelImport.jl](https://github.com/econcz/PanelImport.jl) (DataFrames.jl).
 
-## What's New in 2.0.2
+## What's New in 2.0.4
+
+Version 2.0.4 has a new cover image (`resources/mpanelimport.png`, with a small copy for GNU Octave in `doc/mpanelimport.png`). The code and the results are unchanged.
+
+### Version 2.0.2
 
 - Long tables use the header before filtering by frequency. A named `timevar` can be below row 20. The last matching header before the data wins, even if the name moves to another column. A data value cannot supply the name.
 - A reported year, half year, quarter, or month takes precedence over daily observations for that unit and period. Days still contribute where no total is reported.
@@ -598,7 +604,7 @@ The first version: a port of the Stata command `xtimportu` 2.0.0 (a complete red
 
 If you use mpanelimport in your work, please cite
 
-> Bolotov, I. (2026). mpanelimport: Import of time series and panel data from non-trivial spreadsheets and text files for MATLAB and GNU Octave (version 2.0.2) [MATLAB package]. https://github.com/econcz/mpanelimport
+> Bolotov, I. (2026). mpanelimport: Import of time series and panel data from non-trivial spreadsheets and text files for MATLAB and GNU Octave (version 2.0.4) [MATLAB package]. https://github.com/econcz/mpanelimport
 
 and the Stata command:
 
@@ -609,14 +615,14 @@ and the Stata command:
   author  = {Bolotov, Ilya},
   title   = {mpanelimport: Import of Time Series and Panel Data from Non-Trivial Files for MATLAB and GNU Octave},
   year    = {2026},
-  version = {2.0.2},
+  version = {2.0.4},
   url     = {https://github.com/econcz/mpanelimport}
 }
 ```
 
 ## Acknowledgments
 
-The preparation of versions 2.0.0 and 2.0.2 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
+The preparation of versions 2.0.0, 2.0.2 and 2.0.4 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
 
 ## License
 

@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [2.0.4] – 2026-12-28
+
+The code and the results are unchanged. The preparation of version 2.0.4 was assisted by Claude (Anthropic), an AI assistant.
+
+### Changed
+
+- A new cover image with a symbol and the name of the package: `resources/mpanelimport.png` for the README, the `.mltbx` and File Exchange and `doc/mpanelimport.png` (small) for GNU Octave. It replaces `resources/screenshot.png`, and `resources/extensions.json` names it for the Add-On Manager of MATLAB.
+
 ## [2.0.2] – 2026-12-13
 
 The port of `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions. The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
