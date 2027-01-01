@@ -47,6 +47,8 @@ In MATLAB or GNU Octave, you can also download or clone the repository and add i
 addpath('/path/to/mpanelimport')
 ```
 
+The conda channel `ilyabolotov` has the package `matlab-mpanelimport` (`conda install -c ilyabolotov matlab-mpanelimport`). Start MATLAB or Octave from that environment and run `addpath(fullfile(getenv('CONDA_PREFIX'), 'share', 'matlab', 'mpanelimport'))`.
+
 In MATLAB R2026b, adding the folder of such a copy to the path prints the warning "These package root folders are on the MATLAB path, but the associated packages are not installed" because the folder has a package definition (`resources/mpackage.json`). The warning is harmless; `mpminstall('/path/to/mpanelimport')` installs the folder as a package instead, and `warning('off', 'MATLAB:mpath:uninstalledPackagesOnPath')` silences it.
 
 mpanelimport is written for MATLAB R2019b or later (`readcell` and `sheetnames` for Excel workbooks, tables with any variable names) and is tested on MATLAB R2025b and R2026b and on GNU Octave 11.3. It needs no toolbox. In GNU Octave, Excel workbooks (`.xlsx`, `.xlsm` and the binary `.xls`) are read by readers of the package itself; neither the `io` package nor Java is needed. The tests run with `cd tests; test_mpanelimport; test_cases`.
